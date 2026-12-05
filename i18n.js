@@ -359,6 +359,7 @@ window.NML = (() => {
 
   let lang = 'en';
   try { const s = localStorage.getItem('nm_lang'); if (s && LANGS[s]) lang = s } catch (e) {}
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q && LANGS[q]) { lang = q; localStorage.setItem('nm_lang', q) } } catch (e) {}
   const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
 
   /* which voice to use for a piece of text, by its script */
