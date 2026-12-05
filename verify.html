@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verify e-Stamp · NyayMitra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="verify">
+<header id="siteHeader"></header>
+
+<section class="phero rings"><div class="wrap">
+ <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-i18n="nav_home">Home</a><span aria-hidden="true">/</span><span data-i18n="svc_ver_t">Verify an e-stamp</span></nav>
+ <h1 data-i18n="svc_ver_t">Verify an e-stamp</h1>
+ <p data-i18n="pg_ver_p">Fake stamp paper is a common scam. Check before you sign.</p>
+</div></section>
+
+<main>
+<section class="band" id="verify"><div class="wrap">
+ 
+ <div class="grid2">
+  <div class="card">
+   <label for="vNum" style="margin-top:0">e-Stamp certificate number</label>
+   <input id="vNum" class="big-in" placeholder="IN-DL12345678901234A" autocomplete="off" spellcheck="false">
+   <div id="vStatus"></div>
+   <h3 style="margin-top:24px">Then confirm it officially</h3>
+   <ol class="olist">
+    <li>Open the SHCIL e-stamping website: <a href="https://www.shcilestamp.com/" rel="noopener" target="_blank">shcilestamp.com</a></li>
+    <li>Choose “Verify e-Stamp Certificate”.</li>
+    <li>Select your state, enter the number, stamp duty type and issue date.</li>
+    <li>Names, amount and date shown must match your paper exactly.</li>
+   </ol>
+   <p class="small">This page checks only the number's format. Old printed stamp paper can't be proved genuine from a photo: confirm it at the sub-registrar or treasury office.</p>
+  </div>
+  <div class="card">
+   <h3>Warning signs of fake stamp paper</h3>
+   <p class="small" style="margin:0">Tick everything you notice.</p>
+   <div id="flagOut"></div>
+   <div id="flags"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band tint more" aria-label="More services"><div class="wrap">
+ <h2 data-i18n="more_h">More from NyayMitra</h2>
+ <div class="svc-grid"><a class="svc" href="certificates.html"><span class="ico"><svg class="ic"><use href="#i-cert"/></svg></span><span><b data-i18n="svc_cert_t">Government certificates</b><span data-i18n="svc_cert_d">Income, caste, domicile, birth and more. Online and offline steps.</span></span></a><a class="svc" href="documents.html"><span class="ico"><svg class="ic"><use href="#i-pen"/></svg></span><span><b data-i18n="svc_doc_t">Draft a document</b><span data-i18n="svc_doc_d">Affidavits and rent agreements, ready to print on stamp paper.</span></span></a><a class="svc" href="stamp-duty.html"><span class="ico"><svg class="ic"><use href="#i-calc"/></svg></span><span><b data-i18n="svc_duty_t">Stamp duty calculator</b><span data-i18n="svc_duty_d">Estimate the stamp paper value for a rent agreement.</span></span></a><a class="svc" href="find-notary.html"><span class="ico"><svg class="ic"><use href="#i-pin"/></svg></span><span><b data-i18n="svc_not_t">Find a notary or vendor</b><span data-i18n="svc_not_d">Approved notaries, stamp vendors and CSCs near you.</span></span></a><a class="svc" href="legal-aid.html"><span class="ico"><svg class="ic"><use href="#i-help"/></svg></span><span><b data-i18n="svc_aid_t">Free legal aid</b><span data-i18n="svc_aid_d">Helplines, and free lawyers for people who qualify.</span></span></a></div>
+</div></section>
+</main>
+
+<footer id="siteFooter"></footer>
+<script src="i18n.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script type="module" src="fx.js"></script>
+</body>
+</html>

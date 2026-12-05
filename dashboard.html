@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NyayMitra Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.top{color:#fff}.top h1{color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{margin:0}.top p{margin:4px 0 0;opacity:.9}
+.top .badge{background:#ffffff26;color:#fff}.top .btn{background:#fff;color:#233a5e}
+.form3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px;align-items:end}
+.form3 .btn{margin-top:12px}
+.pcard .row{flex:none}
+</style>
+</head>
+<body data-page="dashboard">
+<header id="siteHeader"></header>
+
+<section class="band top rings"><div class="wrap" id="hello"><h1>Loading…</h1></div></section>
+<main class="band"><div class="wrap" id="app"></div></main>
+
+<footer id="siteFooter"></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="i18n.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script type="module" src="fx.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=NM.esc;
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)};
+const day=ts=>new Date(ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const todayISO=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const CERTS=['Income certificate','Caste certificate','Domicile certificate','EWS certificate','Birth certificate','Marriage certificate','PAN card','Ration card','Other'];
+const badge=s=>`<span class="badge ${/Rejected|rejected/.test(s)?'rejected':/Submitted|verification|pending/.test(s)?'pending':''}">${esc(s)}</span>`;
+const opts=(list,sel)=>list.map(o=>`<option ${o==sel?'selected':''}>${esc(o)}</option>`).join('');
+const inp=(id,l,v='',t='text',x='')=>`<div><label for="${id}">${esc(l)}</label><input id="${id}" name="${id}" type="${t}" value="${esc(v)}" ${x}></div>`;
+const tiles=a=>`<div class="tiles">${a.map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
+const val=(f,k)=>(f.elements[k]?.value||'').trim();
+
+let me=NM.current(),cscQ='';
+if(!me){location.replace('login.html')}
+else render();
+
+function render(){
+ me=NM.current();if(!me){location.replace('login.html');return}
+ const r=NM.ROLES[me.role];
+ $('#hello').innerHTML=`<div><span class="badge">${esc(r.n)} · ${esc(r.hi)}</span><h1>Namaste, ${esc(me.name.split(' ')[0])}</h1><p>${esc(r.d)}.</p></div><a class="btn" href="index.html" style="text-decoration:none">Back to NyayMitra</a>`;
+ ({citizen,partner,csc,official})[me.role]();
+}
+
+/* ---------------- citizen ---------------- */
+function citizen(){
+ const all=NM.apps();
+ const mine=all.filter(a=>a.owner===me.id||a.mobile===me.mobile).sort((a,b)=>b.updated-a.updated);
+ const done=mine.filter(a=>/Approved|Delivered/.test(a.status)).length;
+ const draft=NM.get('draft',{});const hasDraft=Object.values(draft).some(v=>String(v).trim());
+ $('#app').innerHTML=tiles([[mine.length,'applications tracked'],[mine.length-done,'still in progress'],[done,'approved or delivered']])+
+ `<div class="sec"><h2>My applications</h2>
+  <p class="small">Applications a CSC operator files using your mobile number (${esc(me.mobile)}) appear here automatically. You can also add ones you filed yourself.</p>
+  ${mine.length?`<div class="scroll"><table class="stack"><thead><tr><th>Certificate</th><th>Application no.</th><th>Filed by</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>${mine.map(a=>`<tr>
+   <td>${esc(a.cert)}</td><td>${esc(a.appNo||'—')}</td><td>${a.owner===me.id?'Myself':'CSC: '+esc(a.cscName||'operator')}</td>
+   <td>${a.owner===me.id?`<select data-st="${esc(a.id)}" aria-label="Status">${opts(NM.STATUS,a.status)}</select>`:badge(a.status)}</td>
+   <td>${esc(day(a.updated))}</td><td>${a.owner===me.id?`<button type="button" class="link r" data-del="${esc(a.id)}">Delete</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No applications yet. Add one below, or visit a CSC that uses NyayMitra.</p>'}
+  <form class="panel form3" id="addApp" style="margin-top:14px">
+   <div><label for="cert">Certificate</label><select id="cert" name="cert">${opts(CERTS)}</select></div>
+   ${inp('appNo','Application number')}${inp('applied','Applied on',todayISO(),'date')}
+   <button class="btn g">Add to my tracker</button>
+  </form></div>
+ <div class="sec grid2">
+  <div class="panel"><h2>My saved draft</h2>${hasDraft?`<p>You have an unfinished document draft${draft.name?` for <b>${esc(draft.name)}</b>`:''}.</p><a class="btn g" href="documents.html" style="text-decoration:none;display:inline-flex;align-items:center">Continue my draft</a>`:`<p class="empty">No draft yet.</p><a href="documents.html">Draft an affidavit or agreement</a>`}
+   <h3 style="margin-top:18px">Quick links</h3><ul><li><a href="verify.html">Verify an e-stamp</a></li><li><a href="find-notary.html">Find a notary near me</a></li><li><a href="legal-aid.html">Free legal aid</a></li></ul></div>
+  ${profile()}
+ </div>`;
+ bindProfile();
+ $('#addApp').onsubmit=e=>{e.preventDefault();const f=e.target;
+  const a={id:NM.newId(),owner:me.id,mobile:me.mobile,citizen:me.name,cert:val(f,'cert'),appNo:val(f,'appNo'),applied:val(f,'applied'),status:'Submitted',updated:Date.now()};
+  NM.saveApps([a,...NM.apps()]);toast('Added to your tracker');render()};
+ bindAppActions();
+}
+
+/* ---------------- partner ---------------- */
+function partner(){
+ const st=me.status||'pending';
+ const msg={pending:'Your listing is waiting for approval by a NyayMitra official. It will show on the site once approved.',approved:'Your listing is live on the NyayMitra “Notary & vendors” page.',rejected:'Your listing was not approved. Check your licence number and details, then save again to ask for review.'}[st];
+ $('#app').innerHTML=`<div class="status ${st=='approved'?'ok':'bad'}" style="margin:0 0 18px">Listing status: ${badge(st)} ${esc(msg)}</div>
+ <div class="grid2">
+  <form class="panel" id="listing"><h2>My listing</h2>
+   <div><label for="ptype">Type</label><select id="ptype" name="ptype">${opts(['Notary Public','Licensed stamp vendor','e-Stamp collection centre'],me.ptype)}</select></div>
+   ${inp('shop','Shop / office name',me.shop)}${inp('lic','Licence or registration number',me.lic)}
+   <div class="form3">${inp('area','Area / landmark',me.area)}${inp('city','City',me.city)}</div>
+   ${inp('timings','Timings',me.timings||'','text','placeholder="e.g. Mon–Sat, 10am–6pm"')}
+   ${inp('stamps','Stamp values usually available',me.stamps||'','text','placeholder="e.g. ₹10, ₹50, ₹100, e-stamp"')}
+   <label class="check" for="showPhone"><input type="checkbox" id="showPhone" name="showPhone" ${me.showPhone?'checked':''}><span>Show my mobile number (${esc(me.mobile)}) on the public listing</span></label>
+   <label class="check" for="open"><input type="checkbox" id="open" name="open" ${me.open!==false?'checked':''}><span>Open for customers now</span></label>
+   <button class="btn" style="margin-top:14px">Save listing</button>
+   <p class="small">Changing the type or licence number sends the listing for review again.</p>
+  </form>
+  <div><h3>How people will see it</h3><div class="dir" style="grid-template-columns:minmax(0,1fr)">${shopCard(me)}</div>
+   <div style="margin-top:18px">${profile()}</div></div>
+ </div>`;
+ bindProfile();
+ $('#listing').onsubmit=e=>{e.preventDefault();const f=e.target;
+  const p={ptype:val(f,'ptype'),shop:val(f,'shop'),lic:val(f,'lic'),area:val(f,'area'),city:val(f,'city'),timings:val(f,'timings'),stamps:val(f,'stamps'),showPhone:f.elements.showPhone.checked,open:f.elements.open.checked};
+  if(!p.shop||!p.lic||!p.city){toast('Shop name, licence number and city are required');return}
+  if(p.lic!==me.lic||p.ptype!==me.ptype||me.status=='rejected')p.status='pending';
+  NM.update(me.id,p);toast(p.status=='pending'?'Saved and sent for review':'Listing saved');render()};
+}
+function shopCard(s){return `<div class="shop"><div class="t">${esc(s.ptype||'Partner')}${s.open===false?' · Closed now':''}</div><h3>${esc(s.shop||s.name)}</h3><div>${esc(s.area||'')}${s.area?', ':''}${esc(s.city||'')}</div>${s.timings?`<div class="small">${esc(s.timings)}</div>`:''}${s.stamps?`<div class="small">Stamps: ${esc(s.stamps)}</div>`:''}${s.showPhone?`<div>Phone: ${esc(s.mobile)}</div>`:''}<div class="small">Licence: ${esc(s.lic||'—')}</div></div>`}
+
+/* ---------------- CSC operator ---------------- */
+function csc(){
+ const all=NM.apps().filter(a=>a.cscOwner===me.id).sort((a,b)=>b.updated-a.updated);
+ const list=all.filter(a=>[a.citizen,a.mobile,a.cert,a.appNo].join(' ').toLowerCase().includes(cscQ.toLowerCase()));
+ const done=all.filter(a=>/Approved|Delivered/.test(a.status)).length;
+ const fees=all.reduce((s,a)=>s+(+a.fee||0),0);
+ $('#app').innerHTML=tiles([[all.length,'applications filed'],[all.length-done,'in progress'],[done,'approved or delivered'],['₹'+fees.toLocaleString('en-IN'),'service fees recorded']])+
+ `<form class="panel" id="newApp"><h2>File a new application for a citizen</h2>
+  <p class="small">CSC ${esc(me.cscId||'')}${me.centre?' · '+esc(me.centre):''}. If the citizen has a NyayMitra account with this mobile number, they will see the status in their own dashboard.</p>
+  <div class="form3">${inp('citizen','Citizen name')}${inp('mobile','Citizen mobile','','tel','inputmode="numeric" placeholder="10 digits"')}
+   <div><label for="cert">Certificate</label><select id="cert" name="cert">${opts(CERTS)}</select></div>
+   ${inp('appNo','Portal application number')}${inp('fee','Service fee charged (₹)','','number','min="0"')}
+   <div><label for="status">Status</label><select id="status" name="status">${opts(NM.STATUS)}</select></div></div>
+  <button class="btn" style="margin-top:14px">Save application</button></form>
+ <div class="sec"><h2>Applications</h2>
+  <label for="q">Search</label><input id="q" value="${esc(cscQ)}" placeholder="Name, mobile, certificate or application number">
+  ${list.length?`<div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Citizen</th><th>Mobile</th><th>Certificate</th><th>Application no.</th><th>Fee</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody>${list.map(a=>`<tr>
+   <td>${esc(a.citizen)}</td><td>${esc(a.mobile)}</td><td>${esc(a.cert)}</td><td>${esc(a.appNo||'—')}</td><td>${a.fee?'₹'+esc(a.fee):'—'}</td>
+   <td><select data-st="${esc(a.id)}" aria-label="Status">${opts(NM.STATUS,a.status)}</select></td><td>${esc(day(a.updated))}</td>
+   <td><button type="button" class="link r" data-del="${esc(a.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${all.length?'No applications match your search.':'No applications yet. File the first one above.'}</p>`}
+ </div><div class="sec" style="max-width:620px">${profile()}</div>`;
+ bindProfile();
+ $('#q').oninput=e=>{cscQ=e.target.value;const pos=e.target.selectionStart;csc();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)};
+ $('#newApp').onsubmit=e=>{e.preventDefault();const f=e.target;const m=val(f,'mobile').replace(/\D/g,'').slice(-10);
+  if(!val(f,'citizen')){toast('Enter the citizen name');return}
+  if(!/^[6-9]\d{9}$/.test(m)){toast('Enter a valid 10-digit mobile number');return}
+  NM.saveApps([{id:NM.newId(),cscOwner:me.id,cscName:me.centre||me.name,citizen:val(f,'citizen'),mobile:m,cert:val(f,'cert'),appNo:val(f,'appNo'),fee:val(f,'fee'),status:val(f,'status'),updated:Date.now()},...NM.apps()]);
+  toast('Application saved');csc()};
+ bindAppActions();
+}
+
+/* ---------------- official ---------------- */
+function official(){
+ const users=NM.all(),apps=NM.apps();
+ const c=r=>users.filter(u=>u.role==r).length;
+ const pend=users.filter(u=>u.role=='partner'&&u.status!='approved'&&u.status!='rejected');
+ $('#app').innerHTML=tiles([[c('citizen'),'citizens'],[users.filter(u=>u.role=='partner'&&u.status=='approved').length,'approved partners'],[pend.length,'waiting for approval'],[c('csc'),'CSC operators'],[apps.length,'applications tracked']])+
+ `<div class="sec"><h2>Partner approvals</h2><p class="small">Check the licence number with the district notary register or stamp office before approving.</p>
+  ${pend.length?pend.map(u=>`<div class="pcard"><div><b>${esc(u.shop||u.name)}</b> · ${esc(u.ptype)}<div class="small">${esc(u.name)} · ${esc(u.mobile)} · ${esc(u.area||'')}${u.area?', ':''}${esc(u.city||'')} · Licence: <b>${esc(u.lic||'—')}</b></div></div>
+   <div class="row"><button type="button" class="btn g" data-ap="${esc(u.id)}">Approve</button><button type="button" class="btn o" data-rj="${esc(u.id)}">Reject</button></div></div>`).join(''):'<p class="empty">Nothing waiting. New partner sign-ups will appear here.</p>'}
+ </div>
+ <div class="sec"><h2>All users</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Mobile</th><th>State</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody>${users.map(u=>`<tr>
+   <td>${esc(u.name)}${u.id===me.id?' (you)':''}</td><td>${esc(NM.ROLES[u.role].n)}</td><td>${esc(u.mobile)}</td><td>${esc(u.state||'')}</td><td>${esc(day(u.created))}</td>
+   <td>${u.role=='partner'?badge(u.status||'pending'):''}</td>
+   <td>${u.id===me.id?'':`<button type="button" class="link r" data-rm="${esc(u.id)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <p class="small">Removing an account also lets that person sign up again (the demo's way to reset a forgotten password).</p>
+ </div>
+ <div class="sec grid2">
+  <form class="panel" id="addOff"><h2>Add another official</h2>
+   ${inp('name','Full name')}${inp('mobile','Mobile number','','tel','inputmode="numeric"')}${inp('email','Gmail (lets them sign in with Google)','','email','autocomplete="off"')}${inp('desig','Designation')}${inp('password','Temporary password (8+ characters)','','password','autocomplete="new-password"')}
+   <div class="err" id="offErr" role="alert"></div><button class="btn">Add official</button></form>
+  ${profile()}
+ </div>
+ <div id="confirmBox"></div>`;
+ bindProfile();
+ $('#app').onclick=e=>{
+  const ap=e.target.closest('[data-ap]'),rj=e.target.closest('[data-rj]'),rm=e.target.closest('[data-rm]');
+  if(ap){NM.update(ap.dataset.ap,{status:'approved',reviewedBy:me.name,reviewed:Date.now()});toast('Partner approved: now listed on the site');official()}
+  if(rj){NM.update(rj.dataset.rj,{status:'rejected',reviewedBy:me.name,reviewed:Date.now()});toast('Partner rejected');official()}
+  if(rm){const u=NM.all().find(x=>x.id===rm.dataset.rm);if(!u)return;
+   $('#confirmBox').innerHTML=`<div class="status bad" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--card);border:1.5px solid var(--red);box-shadow:0 8px 30px #0004;max-width:92vw">Remove <b>${esc(u.name)}</b> (${esc(NM.ROLES[u.role].n)})? This cannot be undone. <div class="row" style="margin-top:8px"><button type="button" class="btn" data-yes="${esc(u.id)}">Remove</button><button type="button" class="btn o" data-no>Cancel</button></div></div>`}
+  const y=e.target.closest('[data-yes]');if(y){NM.remove(y.dataset.yes);toast('Account removed');official()}
+  if(e.target.closest('[data-no]'))$('#confirmBox').innerHTML='';
+ };
+ $('#addOff').onsubmit=async e=>{e.preventDefault();const f=e.target;
+  try{await NM.register({role:'official',name:val(f,'name'),mobile:val(f,'mobile'),email:val(f,'email'),desig:val(f,'desig'),password:f.elements.password.value,state:me.state},{keepSession:true});toast('Official added');official()}
+  catch(x){$('#offErr').textContent=x.message}};
+}
+
+/* ---------------- shared bits ---------------- */
+function profile(){return `<form class="panel" id="prof"><h2>My profile</h2>
+ ${inp('pname','Full name',me.name)}${me.emailVerified?inp('pemail','Gmail (verified by Google)',me.email,'email','readonly'):inp('pemail','Email',me.email||'','email')}
+ <p class="small">${me.mobile?'Mobile: '+esc(me.mobile)+'. ':''}Joined ${esc(day(me.created))}${me.state?' · '+esc(me.state):''}</p>
+ <div class="row"><button class="btn g">Save profile</button><button type="button" class="btn o" id="lo">Log out</button></div></form>`}
+function bindProfile(){
+ $('#prof').onsubmit=e=>{e.preventDefault();const n=val(e.target,'pname');if(n.length<2){toast('Enter your name');return}
+  const em=me.emailVerified?me.email:val(e.target,'pemail').toLowerCase();
+  if(em&&NM.all().some(u=>u.email===em&&u.id!==me.id)){toast('That email is used by another account');return}
+  NM.update(me.id,{name:n,email:em});NM.slot();toast('Profile saved');render()};
+ $('#lo').onclick=()=>{NM.logout();location.href='index.html'};
+}
+function bindAppActions(){
+ for(const s of document.querySelectorAll('[data-st]'))s.onchange=()=>{const a=NM.apps();const x=a.find(i=>i.id===s.dataset.st);if(x){x.status=s.value;x.updated=Date.now();NM.saveApps(a);toast('Status updated');render()}};
+ for(const b of document.querySelectorAll('[data-del]'))b.onclick=()=>{NM.saveApps(NM.apps().filter(i=>i.id!==b.dataset.del));toast('Deleted');render()};
+}
+window.addEventListener('storage',()=>{if(NM.current())render();else location.replace('login.html')});
+}
+</script>
+</body>
+</html>

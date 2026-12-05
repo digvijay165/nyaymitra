@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draft a Document · NyayMitra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="drafts">
+<header id="siteHeader"></header>
+
+<section class="phero rings"><div class="wrap">
+ <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-i18n="nav_home">Home</a><span aria-hidden="true">/</span><span data-i18n="svc_doc_t">Draft a document</span></nav>
+ <h1 data-i18n="svc_doc_t">Draft a document</h1>
+ <p data-i18n="pg_doc_p">Fill in your details and watch the draft write itself. Then print it on stamp paper, sign it, and get it attested by a notary.</p>
+</div></section>
+
+<main>
+<section class="band" id="drafts"><div class="wrap">
+ 
+ <div class="split">
+  <div class="card">
+   <label for="tplSel" style="margin-top:0">Document type</label><select id="tplSel"></select>
+   <div class="note" id="tplNoteBox"><svg class="ic"><use href="#i-info"/></svg><span id="tplNote"></span></div>
+   <form id="tplForm" autocomplete="off"></form>
+  </div>
+  <div class="out">
+   <div class="toolbar"><b>Live preview</b>
+    <button class="btn o" id="copyDoc" type="button"><svg class="ic"><use href="#i-copy"/></svg>Copy</button>
+    <button class="btn" id="printDoc" type="button"><svg class="ic"><use href="#i-print"/></svg>Print / PDF</button></div>
+   <div class="paper" id="docOut"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band tint more" aria-label="More services"><div class="wrap">
+ <h2 data-i18n="more_h">More from NyayMitra</h2>
+ <div class="svc-grid"><a class="svc" href="certificates.html"><span class="ico"><svg class="ic"><use href="#i-cert"/></svg></span><span><b data-i18n="svc_cert_t">Government certificates</b><span data-i18n="svc_cert_d">Income, caste, domicile, birth and more. Online and offline steps.</span></span></a><a class="svc" href="stamp-duty.html"><span class="ico"><svg class="ic"><use href="#i-calc"/></svg></span><span><b data-i18n="svc_duty_t">Stamp duty calculator</b><span data-i18n="svc_duty_d">Estimate the stamp paper value for a rent agreement.</span></span></a><a class="svc" href="verify.html"><span class="ico"><svg class="ic"><use href="#i-shield"/></svg></span><span><b data-i18n="svc_ver_t">Verify an e-stamp</b><span data-i18n="svc_ver_d">Check the certificate number and spot fake stamp paper.</span></span></a><a class="svc" href="find-notary.html"><span class="ico"><svg class="ic"><use href="#i-pin"/></svg></span><span><b data-i18n="svc_not_t">Find a notary or vendor</b><span data-i18n="svc_not_d">Approved notaries, stamp vendors and CSCs near you.</span></span></a><a class="svc" href="legal-aid.html"><span class="ico"><svg class="ic"><use href="#i-help"/></svg></span><span><b data-i18n="svc_aid_t">Free legal aid</b><span data-i18n="svc_aid_d">Helplines, and free lawyers for people who qualify.</span></span></a></div>
+</div></section>
+</main>
+
+<footer id="siteFooter"></footer>
+<script src="i18n.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script type="module" src="fx.js"></script>
+</body>
+</html>

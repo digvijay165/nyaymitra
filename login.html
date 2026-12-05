@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NyayMitra Log In</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.lg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:stretch;max-width:1120px}
+.side{color:#fff;border-radius:24px;padding:clamp(24px,3.5vw,44px);display:flex;flex-direction:column}
+.side h1{font-size:clamp(30px,3.6vw,42px);color:#fff}.side>p{color:#e4dfd4}
+.side ul{list-style:none;padding:0;margin:14px 0 0}.side li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #ffffff24}
+.side li .ico{width:40px;height:40px;border-radius:11px;background:#ffffff1a;display:grid;place-items:center;flex:none}
+.side li b{display:block;font-weight:600}.side li span{color:#d4cdbf;font-size:14.5px}
+.side .small{color:#c9c3b6;margin-top:auto;padding-top:18px}
+.card h2{font-size:clamp(26px,2.6vw,32px)}
+.gwrap{min-height:44px;margin:10px 0 4px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:16px 0 2px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.status .ic{width:18px;height:18px;vertical-align:-3px}
+@media(max-width:900px){.lg{grid-template-columns:minmax(0,1fr)}.side{order:2}}
+</style>
+</head>
+<body data-page="login">
+<header id="siteHeader"></header>
+
+<main class="band tint"><div class="wrap lg">
+ <section class="card" aria-label="Log in or create account">
+  <div id="already"></div>
+  <div id="box">
+   <h2>Welcome to NyayMitra</h2><p class="small" style="margin-top:-4px">Choose how you use NyayMitra</p>
+   <div class="roles" role="tablist" id="roles"></div>
+   <div class="mode seg" role="tablist" aria-label="Log in or sign up"><button type="button" role="tab" data-m="login" id="mLogin">Log in</button><button type="button" role="tab" data-m="signup" id="mSignup">Create account</button></div>
+   <form id="f" novalidate></form>
+  </div>
+ </section>
+ <aside class="side rings">
+  <h1>One place for citizens and the people who help them</h1>
+  <p>Citizens, notaries and stamp vendors, CSC operators and the NyayMitra team each get their own dashboard, all connected.</p>
+  <ul id="sideList"></ul>
+  <p class="small" style="color:inherit;opacity:.8;margin-top:16px">Student demo: accounts are saved only in this browser. This is not a government login; never enter your CSC, DigiLocker or bank passwords here.</p>
+  <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="32" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><path d="M34 51l11 11 22-24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>
+ </aside>
+</div></main>
+
+<footer id="siteFooter"></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="i18n.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script type="module" src="fx.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=NM.esc;
+const STATES=['Andhra Pradesh','Assam','Bihar','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Odisha','Punjab','Rajasthan','Tamil Nadu','Telangana','Uttar Pradesh','Uttarakhand','West Bengal','Other'];
+let role=['citizen','partner','csc','official'].includes(location.hash.slice(1))?location.hash.slice(1):'citizen';
+let mode='login',gv=null;/* gv: the Gmail Google just verified for sign-up */
+const ICO={citizen:'user',partner:'store',csc:'desk',official:'badge'};
+
+$('#sideList').innerHTML=Object.entries(NM.ROLES).map(([k,r])=>`<li><span class="ico">${NM.icon(ICO[k])}</span><div><b>${esc(r.n)} · ${esc(r.hi)}</b><span>${esc(r.d)}</span></div></li>`).join('');
+
+/* field definitions: [key, label, type, extra] */
+const COMMON=[['name','Full name','text'],['mobile','Mobile number','tel','10 digits'],['email','Email (optional)','email'],['state','State','state']];
+const EXTRA={
+ citizen:[],
+ partner:[['ptype','You are a','sel',['Notary Public','Licensed stamp vendor','e-Stamp collection centre']],['shop','Shop / office name','text'],['lic','Licence or registration number','text'],['area','Area / landmark','text'],['city','City','text']],
+ csc:[['cscId','Your CSC ID (for reference)','text'],['centre','Centre location (village / town)','text']],
+ official:[['desig','Designation','text','e.g. Project team lead']]
+};
+const field=([k,l,t,x])=>{
+ if(t=='state')return `<div><label for="i_${k}">${esc(l)}</label><select id="i_${k}" name="${k}">${STATES.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>`;
+ if(t=='sel')return `<div><label for="i_${k}">${esc(l)}</label><select id="i_${k}" name="${k}">${x.map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>`;
+ return `<div><label for="i_${k}">${esc(l)}</label><input id="i_${k}" name="${k}" type="${t}" ${t=='tel'?'inputmode="numeric" autocomplete="tel"':''} ${k=='name'?'autocomplete="name"':''} ${x?`placeholder="${esc(x)}"`:''}></div>`};
+const pw=(k,l,ac)=>`<label for="i_${k}">${esc(l)}</label><div class="pw"><input id="i_${k}" name="${k}" type="password" autocomplete="${ac}"><button type="button" data-show="i_${k}">Show</button></div>`;
+
+const gArea=(txt)=>NM.googleOn()?`<div class="gwrap"><div id="gBtn" data-text="${txt}"></div></div>`:
+ `<p class="note">${NM.icon('info')}<span>Google (Gmail) sign-in is switched off because it hasn't been set up yet. The site owner adds a Google Client ID in <code>config.js</code>.</span></p>`;
+const or=t=>`<div class="or"><span>${esc(t)}</span></div>`;
+function drawGoogle(){
+ const el=$('#gBtn');if(!el)return;
+ const go=()=>{google.accounts.id.initialize({client_id:NM_CONFIG.googleClientId,callback:onGoogle,ux_mode:'popup',auto_select:false});
+  google.accounts.id.renderButton(el,{theme:'outline',size:'large',shape:'rectangular',text:el.dataset.text,width:Math.min(360,el.parentElement.clientWidth||320),locale:(window.NML&&NML.lang)||'en'})};
+ if(window.google?.accounts?.id)go();else{let n=0;const t=setInterval(()=>{if(window.google?.accounts?.id){clearInterval(t);go()}else if(++n>40){clearInterval(t);el.innerHTML='<p class="small">Google sign-in could not load. Check the internet connection.</p>'}},150)}
+}
+function onGoogle(res){
+ const err=$('#err');if(err)err.textContent='';
+ try{
+  const g=NM.readGoogle(res.credential);
+  if(mode=='signup'&&role!='official'){gv=g;render();return}
+  const u=NM.googleLogin(g,role);
+  if(u){location.href='dashboard.html';return}
+  gv=g;mode='signup';render();toast('No account uses this Gmail yet. Finish signing up below.');
+ }catch(x){if(err)err.textContent=x.message}
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3500)}
+function render(){
+ if(role=='official')mode='login';
+ document.querySelector('.mode').hidden=role=='official';
+ $('#roles').innerHTML=Object.entries(NM.ROLES).map(([k,r])=>`<button type="button" class="role" role="tab" data-r="${k}" aria-selected="${k==role}"><span class="ico">${NM.icon(ICO[k])}</span><span><b>${esc(r.n)}</b><span>${esc(r.hi)}</span></span></button>`).join('');
+ $('#mLogin').setAttribute('aria-selected',mode=='login');$('#mSignup').setAttribute('aria-selected',mode=='signup');
+ const r=NM.ROLES[role];
+ if(mode=='login'){
+  $('#f').innerHTML=(role=='official'?`<p class="small">Officials only sign in. There is no sign-up here: use a Google account on the NyayMitra admin list, or the details an existing official gave you.</p>`:`<p class="small">Log in as <b>${esc(r.n)}</b>.</p>`)+`
+   ${gArea('continue_with')}
+   ${or(role=='official'?'or with the password an official gave you':'or with your mobile number')}
+   <label for="i_id">Mobile number or email</label><input id="i_id" name="id" autocomplete="username">
+   ${pw('password','Password','current-password')}
+   <div class="err" id="err" role="alert"></div>
+   <button class="btn" style="width:100%">Log in ${NM.icon('send')}</button>
+   ${role=='official'?'':`<p class="small" style="margin-top:12px">Forgot your password? Sign in with Google instead, or ask a NyayMitra official to reset your account. New here? <button type="button" class="link" data-go="signup">Create an account</button></p>`}`;
+ }else{
+  const need=NM.googleOn()&&!gv;
+  const fields=[...COMMON,...EXTRA[role]].map(f=>f[0]=='email'&&gv?`<div><label for="i_email">Gmail (verified)</label><input id="i_email" name="email" type="email" value="${esc(gv.email)}" readonly></div>`:field(f)).join('');
+  $('#f').innerHTML=`<p class="small">Create a <b>${esc(r.n)}</b> account.${role=='partner'?' Your shop appears on the site after an official approves it.':''}</p>
+   ${NM.googleOn()?(gv?`<div class="status ok" style="margin:0 0 4px">${NM.icon('shield')} Gmail verified by Google: <b>${esc(gv.email)}</b> <button type="button" class="link" data-reverify>Use a different Gmail</button></div>`
+     :`<h3 style="margin:14px 0 6px">Step 1: verify your Gmail</h3><p class="small" style="margin-top:0">Google confirms the address is yours. NyayMitra never sees your Google password.</p>${gArea('signup_with')}<div class="err" id="err" role="alert"></div>`):gArea('')}
+   ${need?'':`${NM.googleOn()?'<h3 style="margin:18px 0 0">Step 2: your details</h3>':''}<div class="two">${fields}</div>
+   <div class="two"><div>${pw('password','Password (8+ characters)','new-password')}</div><div>${pw('confirm','Confirm password','new-password')}</div></div>
+   <label class="check" for="i_ok"><input type="checkbox" id="i_ok" name="ok"><span>I understand this is a student demo and my account is saved only in this browser.${role=='partner'?' The licence number I enter is genuine.':''}</span></label>
+   <div class="err" id="err" role="alert"></div>
+   <button class="btn" style="width:100%">Create account</button>`}`;
+  if(gv){const n=$('#i_name');if(n&&!n.value)n.value=gv.name}
+  const st=NM.get('state','Uttar Pradesh');const s=$('#i_state');if(s&&STATES.includes(st))s.value=st;
+ }
+ drawGoogle();
+}
+function already(){
+ const u=NM.current();
+ $('#already').innerHTML=u?`<div class="status ok" style="margin:0 0 16px">You are logged in as <b>${esc(u.name)}</b> (${esc(NM.ROLES[u.role].n)}). <a href="dashboard.html">Open my dashboard</a></div>`:'';
+}
+$('#roles').addEventListener('click',e=>{const b=e.target.closest('.role');if(b){role=b.dataset.r;history.replaceState(null,'','#'+role);render()}});
+document.querySelector('.mode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;render()}});
+$('#f').addEventListener('click',e=>{
+ const s=e.target.closest('[data-show]');if(s){const i=document.getElementById(s.dataset.show);i.type=i.type=='password'?'text':'password';s.textContent=i.type=='password'?'Show':'Hide'}
+ const g=e.target.closest('[data-go]');if(g){mode=g.dataset.go;render()}
+ if(e.target.closest('[data-reverify]')){gv=null;render()}
+});
+$('#f').addEventListener('submit',async e=>{
+ e.preventDefault();const err=$('#err');err.textContent='';
+ const d=Object.fromEntries(new FormData(e.target).entries());
+ const btn=e.target.querySelector('.btn');btn.disabled=true;
+ try{
+  if(mode=='login'){
+   if(!d.id||!d.password)throw Error('Enter your mobile/email and password.');
+   await NM.login(d.id,d.password,role);
+  }else{
+   if(d.password!==d.confirm)throw Error('The two passwords do not match.');
+   if(!d.ok)throw Error('Please tick the box to continue.');
+   if(role=='partner'&&(!d.shop||!d.lic||!d.city))throw Error('Shop name, licence number and city are required.');
+   if(role=='csc'&&!d.cscId)throw Error('Enter your CSC ID.');
+   if(NM.googleOn()&&!gv)throw Error('Verify your Gmail with Google first (step 1).');
+   if(gv){d.email=gv.email;d.emailVerified=true;d.googleSub=gv.sub}
+   delete d.ok;await NM.register({...d,role});
+  }
+  location.href='dashboard.html';
+ }catch(x){err.textContent=x.message||'Something went wrong.';btn.disabled=false}
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(NM.ROLES[h]){role=h;render()}});
+render();already();
+}
+</script>
+</body>
+</html>

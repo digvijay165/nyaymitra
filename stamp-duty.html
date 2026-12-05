@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stamp Duty Calculator · NyayMitra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="duty">
+<header id="siteHeader"></header>
+
+<section class="phero rings"><div class="wrap">
+ <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-i18n="nav_home">Home</a><span aria-hidden="true">/</span><span data-i18n="svc_duty_t">Stamp duty calculator</span></nav>
+ <h1 data-i18n="svc_duty_t">Stamp duty calculator</h1>
+ <p data-i18n="pg_duty_p">Estimate the stamp paper value for a rent agreement before you go to the vendor.</p>
+</div></section>
+
+<main>
+<section class="band" id="duty"><div class="wrap">
+ 
+ <div class="calc">
+  <div class="in">
+   <label for="dState" style="margin-top:0">State</label><select id="dState"></select>
+   <div class="two">
+    <div><label for="dRent">Monthly rent (₹)</label><input id="dRent" type="number" min="0" value="15000" inputmode="numeric"></div>
+    <div><label for="dMonths">Duration (months)</label><input id="dMonths" type="number" min="1" value="11" inputmode="numeric"></div>
+    <div><label for="dDep">Security deposit (₹)</label><input id="dDep" type="number" min="0" value="50000" inputmode="numeric"></div>
+    <div><label for="dRate">Rate (%)</label><input id="dRate" type="number" min="0" step="0.05" value="2" inputmode="decimal"></div>
+   </div>
+   <label for="dBase">Duty is charged on</label>
+   <select id="dBase"><option value="annual">Average annual rent</option><option value="total">Total rent for the term</option><option value="totaldep">Total rent + deposit</option></select>
+  </div>
+  <div class="res rings">
+   <span class="small">Estimated stamp duty</span>
+   <div class="result" id="dOut">₹0</div>
+   <p class="formula" id="dFormula"></p>
+   <p class="formula">State presets are example rates for learning. Confirm the current rate on your state's registration (IGR) website before buying stamp paper. <span id="dLink"></span></p>
+   <ul>
+    <li>Affidavits usually need low-value stamp paper (often ₹10 to ₹100).</li>
+    <li>Leases longer than 11 months usually must be registered.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band tint more" aria-label="More services"><div class="wrap">
+ <h2 data-i18n="more_h">More from NyayMitra</h2>
+ <div class="svc-grid"><a class="svc" href="certificates.html"><span class="ico"><svg class="ic"><use href="#i-cert"/></svg></span><span><b data-i18n="svc_cert_t">Government certificates</b><span data-i18n="svc_cert_d">Income, caste, domicile, birth and more. Online and offline steps.</span></span></a><a class="svc" href="documents.html"><span class="ico"><svg class="ic"><use href="#i-pen"/></svg></span><span><b data-i18n="svc_doc_t">Draft a document</b><span data-i18n="svc_doc_d">Affidavits and rent agreements, ready to print on stamp paper.</span></span></a><a class="svc" href="verify.html"><span class="ico"><svg class="ic"><use href="#i-shield"/></svg></span><span><b data-i18n="svc_ver_t">Verify an e-stamp</b><span data-i18n="svc_ver_d">Check the certificate number and spot fake stamp paper.</span></span></a><a class="svc" href="find-notary.html"><span class="ico"><svg class="ic"><use href="#i-pin"/></svg></span><span><b data-i18n="svc_not_t">Find a notary or vendor</b><span data-i18n="svc_not_d">Approved notaries, stamp vendors and CSCs near you.</span></span></a><a class="svc" href="legal-aid.html"><span class="ico"><svg class="ic"><use href="#i-help"/></svg></span><span><b data-i18n="svc_aid_t">Free legal aid</b><span data-i18n="svc_aid_d">Helplines, and free lawyers for people who qualify.</span></span></a></div>
+</div></section>
+</main>
+
+<footer id="siteFooter"></footer>
+<script src="i18n.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script type="module" src="fx.js"></script>
+</body>
+</html>
