@@ -24,6 +24,21 @@
  
  <div class="grid2">
   <div class="card">
+   <div id="qrBox" class="qrbox">
+    <h3 style="margin-top:0" data-i18n="q_h">Scan the QR code on your e-stamp</h3>
+    <p class="small" data-i18n="q_p">e-Stamps made since 2019 have a QR code. Scan it to open the official record on SHCIL's website.</p>
+    <div class="row">
+     <button type="button" class="btn" data-q="cam"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="q_cam">Scan with camera</span></button>
+     <label class="btn o qfile"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="q_photo">Use a photo</span><input type="file" accept="image/*" hidden></label>
+    </div>
+    <div class="qcam" hidden>
+     <div class="qview"><video playsinline muted aria-label="Camera view"></video><i class="qframe" aria-hidden="true"></i></div>
+     <p class="small" data-i18n="q_aim">Point the camera at the QR code and hold still.</p>
+     <button type="button" class="btn o" data-q="stop" data-i18n="q_stop">Stop camera</button>
+    </div>
+    <div id="qrOut" aria-live="polite"></div>
+   </div>
+   <div class="or"><span data-i18n="q_or">or type the certificate number</span></div>
    <label for="vNum" style="margin-top:0" data-i18n="v_num">e-Stamp certificate number</label>
    <input id="vNum" class="big-in" placeholder="IN-DL12345678901234A" autocomplete="off" spellcheck="false">
    <div id="vStatus"></div>
@@ -56,6 +71,7 @@
 <script src="i18n.js"></script>
 <script src="auth.js"></script>
 <script src="app.js"></script>
+<script src="qr.js"></script>
 <script type="module" src="fx.js"></script>
 </body>
 </html>

@@ -41,7 +41,7 @@ about what a website cannot do (an AI cannot notarize anything; a real notary mu
 | **Government certificates** | Income, caste, domicile, birth and more: documents needed, time taken, fees, and both online and at-the-office steps. |
 | **Draft a document** | Fill in a form and watch an affidavit or rent agreement write itself, ready to print on stamp paper. |
 | **Stamp duty calculator** | Estimate the stamp paper value for a rent agreement, with state presets. |
-| **Verify an e-stamp** | Check an e-stamp number's format and run through a checklist of warning signs before you sign. |
+| **Verify an e-stamp** | Scan the QR code on an e-stamp (camera or photo) to open its official record on SHCIL, with a warning if the code points anywhere else. Also checks the number format and walks through warning signs. |
 | **Find a notary** | Notaries and stamp vendors near you, listed by the people who run them. |
 | **Free legal aid and helplines** | Who qualifies for a free government lawyer, how to ask for one, and helpline numbers. |
 | **Ask NyayMitra** | A chat assistant that answers by text or voice in your language. Works offline from built-in answers; can use a free Gemini key for anything else. |
