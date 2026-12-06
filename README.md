@@ -7,7 +7,8 @@
 **Legal paperwork, made simple. कानूनी काम, आसान भाषा में।**
 
 A free website that walks ordinary people in India through everyday legal paperwork:
-government certificates, affidavits, stamp duty, finding a real notary and free legal aid,
+government certificates, affidavits, stamp duty, finding a real notary, spotting fake websites
+and free legal aid,
 in 10 Indian languages.
 
 [**Open the live site**](https://nyaymitra.resumeiq.workers.dev) &nbsp;|&nbsp;
