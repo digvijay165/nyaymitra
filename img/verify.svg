@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="Magnifying glass checking an e-stamp">
+<ellipse cx="100" cy="139" rx="70" ry="6" fill="#1E2F4D" opacity=".08"/>
+<rect x="34" y="14" width="100" height="120" rx="3" fill="#fff" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="14" width="100" height="22" rx="3" fill="#DFE7EF" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 25h40" stroke="#1E2F4D" stroke-width="2" stroke-linecap="round"/>
+<g fill="#1E2F4D"><rect x="46" y="48" width="3" height="20"/><rect x="51" y="48" width="1.5" height="20"/><rect x="55" y="48" width="4" height="20"/><rect x="61" y="48" width="1.5" height="20"/><rect x="65" y="48" width="3" height="20"/><rect x="70" y="48" width="1.5" height="20"/><rect x="74" y="48" width="4" height="20"/><rect x="80" y="48" width="2" height="20"/></g>
+<path d="M46 82h74M46 92h74M46 102h50" stroke="#1E2F4D" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+<path d="M136 112l22 22" stroke="#1E2F4D" stroke-width="9" stroke-linecap="round"/>
+<circle cx="120" cy="92" r="30" fill="#EFE6D0" fill-opacity=".85" stroke="#1E2F4D" stroke-width="5"/>
+<path d="M107 92l9 9 17-19" fill="none" stroke="#B0281F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

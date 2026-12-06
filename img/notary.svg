@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" role="img" aria-label="Notary shop with a map pin">
+<ellipse cx="100" cy="139" rx="76" ry="6" fill="#1E2F4D" opacity=".08"/>
+<rect x="36" y="56" width="128" height="78" fill="#fff" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M30 56l10-20h120l10 20z" fill="#EFE6D0" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 56c0 8 16 8 16 0 0 8 16 8 16 0 0 8 16 8 16 0 0 8 16 8 16 0 0 8 16 8 16 0 0 8 16 8 16 0 0 8 16 8 16 0 0 8 16 8 16 0" fill="#B0281F"/></g>
+<rect x="60" y="72" width="80" height="18" rx="2" fill="#1E2F4D" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="85" font-family="Arial,sans-serif" font-weight="700" font-size="10.5" letter-spacing="1" fill="#fff" text-anchor="middle">NOTARY</text>
+<rect x="48" y="98" width="34" height="36" fill="#DFE7EF" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M65 98v36" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="94" y="98" width="58" height="26" fill="#DFE7EF" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M106 112h34" stroke="#1E2F4D" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+<path d="M150 4c-11 0-19 8-19 18 0 13 19 30 19 30s19-17 19-30c0-10-8-18-19-18z" fill="#B0281F" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="150" cy="22" r="6.5" fill="#fff" stroke="#1E2F4D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

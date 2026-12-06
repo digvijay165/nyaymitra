@@ -6,7 +6,7 @@
 <title>Verify e-Stamp · NyayMitra</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Mukta:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="verify">
@@ -14,8 +14,9 @@
 
 <section class="phero rings"><div class="wrap">
  <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-i18n="nav_home">Home</a><span aria-hidden="true">/</span><span data-i18n="svc_ver_t">Verify an e-stamp</span></nav>
- <h1 data-i18n="svc_ver_t">Verify an e-stamp</h1>
- <p data-i18n="pg_ver_p">Fake stamp paper is a common scam. Check before you sign.</p>
+ <div class="ptxt"><h1 data-i18n="svc_ver_t">Verify an e-stamp</h1>
+ <p data-i18n="pg_ver_p">Fake stamp paper is a common scam. Check before you sign.</p></div>
+ <img class="phimg" src="img/verify.svg" alt="" width="200" height="150">
 </div></section>
 
 <main>
@@ -23,21 +24,21 @@
  
  <div class="grid2">
   <div class="card">
-   <label for="vNum" style="margin-top:0">e-Stamp certificate number</label>
+   <label for="vNum" style="margin-top:0" data-i18n="v_num">e-Stamp certificate number</label>
    <input id="vNum" class="big-in" placeholder="IN-DL12345678901234A" autocomplete="off" spellcheck="false">
    <div id="vStatus"></div>
-   <h3 style="margin-top:24px">Then confirm it officially</h3>
+   <h3 style="margin-top:24px" data-i18n="v_conf">Then confirm it officially</h3>
    <ol class="olist">
-    <li>Open the SHCIL e-stamping website: <a href="https://www.shcilestamp.com/" rel="noopener" target="_blank">shcilestamp.com</a></li>
-    <li>Choose “Verify e-Stamp Certificate”.</li>
-    <li>Select your state, enter the number, stamp duty type and issue date.</li>
-    <li>Names, amount and date shown must match your paper exactly.</li>
+    <li><span data-i18n="v_s1">Open the SHCIL e-stamping website:</span> <a href="https://www.shcilestamp.com/" rel="noopener" target="_blank">shcilestamp.com</a></li>
+    <li data-i18n="v_s2">Choose “Verify e-Stamp Certificate”.</li>
+    <li data-i18n="v_s3">Select your state, enter the number, stamp duty type and issue date.</li>
+    <li data-i18n="v_s4">Names, amount and date shown must match your paper exactly.</li>
    </ol>
-   <p class="small">This page checks only the number's format. Old printed stamp paper can't be proved genuine from a photo: confirm it at the sub-registrar or treasury office.</p>
+   <p class="small" data-i18n="v_small">This page checks only the number's format. Old printed stamp paper can't be proved genuine from a photo: confirm it at the sub-registrar or treasury office.</p>
   </div>
   <div class="card">
-   <h3>Warning signs of fake stamp paper</h3>
-   <p class="small" style="margin:0">Tick everything you notice.</p>
+   <h3 data-i18n="v_warn">Warning signs of fake stamp paper</h3>
+   <p class="small" style="margin:0" data-i18n="v_tick">Tick everything you notice.</p>
    <div id="flagOut"></div>
    <div id="flags"></div>
   </div>

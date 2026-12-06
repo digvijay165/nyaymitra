@@ -72,11 +72,18 @@ assistant speaks and listens in the chosen language. Add `?lang=hi` (or `bn`, `m
 
 ## Design
 
+Built for people who may not read much, may use a basic phone, and may never have used a legal website:
+
+- **Speak first.** The biggest button on the home page is "Tap and speak": ask a question out loud, in any language.
+- **Pictures, not jargon.** Every service has its own hand-drawn illustration, so you can find it without reading.
+- **One tap to call.** Free legal aid (15100), emergency (112), cyber fraud (1930) and the women helpline (181) are buttons that dial directly.
+- **Big and readable.** Body text is 18px, nothing is smaller than 14px, and every button is easy to tap. On phones a bottom bar keeps Home, Services, Speak and Call help under your thumb.
+- **Light on data.** Phones get small SVG pictures; the 3D stamp and its libraries only load on bigger screens.
+
 The look is borrowed from a government case file: a buff file-cover band for page titles,
-ink blue for text, and red tape only where order or urgency matters. The home page has a
-3D stamp pressing onto stamp paper (three.js and GSAP). Everything else stays still unless
-you touch it, and all motion is switched off for people who ask their device for reduced
-motion.
+ink blue for text, and red tape only where order or urgency matters. Motion is limited to
+the home page entrance on larger screens and feedback when you tap; all of it switches off
+for people who ask their device for reduced motion.
 
 ## Run it on your computer
 
@@ -112,7 +119,7 @@ Plain HTML, CSS and JavaScript,
 [GSAP](https://gsap.com),
 [Motion](https://motion.dev),
 [Google Identity Services](https://developers.google.com/identity/gsi/web),
-[Anek](https://fonts.google.com/?query=Anek), Hind and Noto fonts
+[Anek](https://fonts.google.com/?query=Anek) and [Mukta](https://fonts.google.com/specimen/Mukta) (both by Ek Type, an Indian type foundry), and Noto fonts for the other scripts
 
 ## Good to know
 

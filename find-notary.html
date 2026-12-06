@@ -6,7 +6,7 @@
 <title>Find a Notary · NyayMitra</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Mukta:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="nearby">
@@ -14,8 +14,9 @@
 
 <section class="phero rings"><div class="wrap">
  <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-i18n="nav_home">Home</a><span aria-hidden="true">/</span><span data-i18n="svc_not_t">Find a notary or vendor</span></nav>
- <h1 data-i18n="pg_not_t">Find a notary or stamp vendor</h1>
- <p data-i18n="pg_not_p">Only a Notary Public appointed by the government can notarize a document, in person, after checking your ID.</p>
+ <div class="ptxt"><h1 data-i18n="pg_not_t">Find a notary or stamp vendor</h1>
+ <p data-i18n="pg_not_p">Only a Notary Public appointed by the government can notarize a document, in person, after checking your ID.</p></div>
+ <img class="phimg" src="img/notary.svg" alt="" width="200" height="150">
 </div></section>
 
 <main>
@@ -23,15 +24,15 @@
  
  <div class="card">
   <div class="find">
-   <div><label for="city" style="margin-top:0">Your city or area</label><input id="city" placeholder="e.g. Lucknow, Hazratganj"></div>
-   <div><label for="dirQ" style="margin-top:0">Search NyayMitra partners</label><input id="dirQ" placeholder="Name, area or city"></div>
+   <div><label for="city" style="margin-top:0" data-i18n="n_city">Your city or area</label><input id="city" placeholder="e.g. Lucknow, Hazratganj"></div>
+   <div><label for="dirQ" style="margin-top:0" data-i18n="n_search">Search NyayMitra partners</label><input id="dirQ" placeholder="Name, area or city"></div>
   </div>
   <div class="mapbtns" id="mapBtns"></div>
  </div>
  <div class="dir" id="dir"></div>
  <div class="cta rings">
-  <div><h3>Are you a notary, stamp vendor or CSC operator?</h3><p>List your shop on NyayMitra. An official checks your licence number before it goes live. CSC operators can track applications they file for citizens.</p></div>
-  <div class="row"><a class="btn w" href="login.html#partner">Register my shop</a><a class="btn o" style="color:#fff" href="login.html#csc">CSC login</a></div>
+  <div><h3 data-i18n="n_cta_h">Are you a notary, stamp vendor or CSC operator?</h3><p data-i18n="n_cta_p">List your shop on NyayMitra. An official checks your licence number before it goes live. CSC operators can track applications they file for citizens.</p></div>
+  <div class="row"><a class="btn w" href="login.html#partner" data-i18n="n_reg">Register my shop</a><a class="btn o" style="color:#fff" href="login.html#csc" data-i18n="n_csc">CSC login</a></div>
  </div>
 </div></section>
 

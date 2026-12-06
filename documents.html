@@ -6,7 +6,7 @@
 <title>Draft a Document · NyayMitra</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Mukta:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="drafts">
@@ -14,8 +14,9 @@
 
 <section class="phero rings"><div class="wrap">
  <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-i18n="nav_home">Home</a><span aria-hidden="true">/</span><span data-i18n="svc_doc_t">Draft a document</span></nav>
- <h1 data-i18n="svc_doc_t">Draft a document</h1>
- <p data-i18n="pg_doc_p">Fill in your details and watch the draft write itself. Then print it on stamp paper, sign it, and get it attested by a notary.</p>
+ <div class="ptxt"><h1 data-i18n="svc_doc_t">Draft a document</h1>
+ <p data-i18n="pg_doc_p">Fill in your details and watch the draft write itself. Then print it on stamp paper, sign it, and get it attested by a notary.</p></div>
+ <img class="phimg" src="img/affidavit.svg" alt="" width="200" height="150">
 </div></section>
 
 <main>
@@ -23,14 +24,14 @@
  
  <div class="split">
   <div class="card">
-   <label for="tplSel" style="margin-top:0">Document type</label><select id="tplSel"></select>
+   <label for="tplSel" style="margin-top:0" data-i18n="d_type">Document type</label><select id="tplSel"></select>
    <div class="note" id="tplNoteBox"><svg class="ic"><use href="#i-info"/></svg><span id="tplNote"></span></div>
    <form id="tplForm" autocomplete="off"></form>
   </div>
   <div class="out">
-   <div class="toolbar"><b>Live preview</b>
-    <button class="btn o" id="copyDoc" type="button"><svg class="ic"><use href="#i-copy"/></svg>Copy</button>
-    <button class="btn" id="printDoc" type="button"><svg class="ic"><use href="#i-print"/></svg>Print / PDF</button></div>
+   <div class="toolbar"><b data-i18n="d_prev">Live preview</b>
+    <button class="btn o" id="copyDoc" type="button"><svg class="ic"><use href="#i-copy"/></svg><span data-i18n="d_copy">Copy</span></button>
+    <button class="btn" id="printDoc" type="button"><svg class="ic"><use href="#i-print"/></svg><span data-i18n="d_print">Print / PDF</span></button></div>
    <div class="paper" id="docOut"></div>
   </div>
  </div>

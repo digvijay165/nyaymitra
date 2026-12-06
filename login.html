@@ -6,12 +6,12 @@
 <title>NyayMitra Log In</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Mukta:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
 .lg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:stretch;max-width:1120px}
 .side{color:#fff;border-radius:24px;padding:clamp(24px,3.5vw,44px);display:flex;flex-direction:column}
-.side h1{font-size:clamp(30px,3.6vw,42px);color:#fff}.side>p{color:#e4dfd4}
+.wh{font-size:clamp(26px,2.6vw,32px)}.side h2{font-size:clamp(30px,3.6vw,42px);color:#fff}.side>p{color:#e4dfd4}
 .side ul{list-style:none;padding:0;margin:14px 0 0}.side li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid #ffffff24}
 .side li .ico{width:40px;height:40px;border-radius:11px;background:#ffffff1a;display:grid;place-items:center;flex:none}
 .side li b{display:block;font-weight:600}.side li span{color:#d4cdbf;font-size:14.5px}
@@ -30,17 +30,17 @@
  <section class="card" aria-label="Log in or create account">
   <div id="already"></div>
   <div id="box">
-   <h2>Welcome to NyayMitra</h2><p class="small" style="margin-top:-4px">Choose how you use NyayMitra</p>
+   <h1 class="wh" data-i18n="lg_wel">Welcome to NyayMitra</h1><p class="small" style="margin-top:-4px" data-i18n="lg_how">Choose how you use NyayMitra</p>
    <div class="roles" role="tablist" id="roles"></div>
    <div class="mode seg" role="tablist" aria-label="Log in or sign up"><button type="button" role="tab" data-m="login" id="mLogin">Log in</button><button type="button" role="tab" data-m="signup" id="mSignup">Create account</button></div>
    <form id="f" novalidate></form>
   </div>
  </section>
  <aside class="side rings">
-  <h1>One place for citizens and the people who help them</h1>
-  <p>Citizens, notaries and stamp vendors, CSC operators and the NyayMitra team each get their own dashboard, all connected.</p>
+  <h2 data-i18n="lg_side">One place for citizens and the people who help them</h2>
+  <p data-i18n="lg_side_p">Citizens, notaries and stamp vendors, CSC operators and the NyayMitra team each get their own dashboard, all connected.</p>
   <ul id="sideList"></ul>
-  <p class="small" style="color:inherit;opacity:.8;margin-top:16px">Student demo: accounts are saved only in this browser. This is not a government login; never enter your CSC, DigiLocker or bank passwords here.</p>
+  <p class="small" style="color:inherit;opacity:.8;margin-top:16px" data-i18n="lg_warn">Student demo: accounts are saved only in this browser. This is not a government login; never enter your CSC, DigiLocker or bank passwords here.</p>
   <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#fff" stroke-width="4"/><circle cx="50" cy="50" r="32" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><path d="M34 51l11 11 22-24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>
  </aside>
 </div></main>

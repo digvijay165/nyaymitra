@@ -6,7 +6,7 @@
 <title>NyayMitra Legal Helper</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Mukta:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="home">
@@ -18,22 +18,40 @@
   <div>
    <h1 data-i18n="hero_h1">Legal paperwork, made simple</h1>
    <p class="hi">कानूनी काम, आसान भाषा में</p>
-   <p class="sub" data-i18n="hero_sub">Get certificates, draft affidavits, check stamp duty and find a real notary near you. Free, step by step, in your language.</p>
+   <p class="sub" data-i18n="hero_sub2">Certificates, affidavits, stamp paper and free lawyers. Step by step, in your language.</p>
+   <button type="button" class="speak" id="heroMic"><span class="dot"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></span><span><b data-i18n="speak_b">Tap and speak</b><small data-i18n="speak_s">Ask your question out loud, in any language</small></span></button>
    <form class="search" id="heroAsk" role="search">
     <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
     <input id="heroQ" data-i18n-ph="hero_ph" placeholder="Ask anything, e.g. income certificate" aria-label="Ask a legal question" autocomplete="off">
-    <button type="button" class="mic2" id="heroMic" aria-label="Ask by voice"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
     <button class="btn" data-i18n="ask">Ask</button>
    </form>
    <div class="popular"><span data-i18n="popular">Popular:</span><span id="heroChips" style="display:contents"></span></div>
   </div>
-  <div class="fig" aria-hidden="true"><svg id="heroArt" viewBox="0 0 540 420" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="fig" aria-hidden="true"><img class="fig-img" src="img/hero.svg" alt="" width="320" height="220"><svg id="heroArt" viewBox="0 0 540 420" preserveAspectRatio="xMidYMid meet"></svg></div>
  </div>
 </section>
 
-<section class="services" id="services" aria-label="Services">
- <div class="wrap svc-grid"><a class="svc" href="certificates.html"><span class="ico"><svg class="ic"><use href="#i-cert"/></svg></span><span><b data-i18n="svc_cert_t">Government certificates</b><span data-i18n="svc_cert_d">Income, caste, domicile, birth and more. Online and offline steps.</span></span></a><a class="svc" href="documents.html"><span class="ico"><svg class="ic"><use href="#i-pen"/></svg></span><span><b data-i18n="svc_doc_t">Draft a document</b><span data-i18n="svc_doc_d">Affidavits and rent agreements, ready to print on stamp paper.</span></span></a><a class="svc" href="stamp-duty.html"><span class="ico"><svg class="ic"><use href="#i-calc"/></svg></span><span><b data-i18n="svc_duty_t">Stamp duty calculator</b><span data-i18n="svc_duty_d">Estimate the stamp paper value for a rent agreement.</span></span></a><a class="svc" href="verify.html"><span class="ico"><svg class="ic"><use href="#i-shield"/></svg></span><span><b data-i18n="svc_ver_t">Verify an e-stamp</b><span data-i18n="svc_ver_d">Check the certificate number and spot fake stamp paper.</span></span></a><a class="svc" href="find-notary.html"><span class="ico"><svg class="ic"><use href="#i-pin"/></svg></span><span><b data-i18n="svc_not_t">Find a notary or vendor</b><span data-i18n="svc_not_d">Approved notaries, stamp vendors and CSCs near you.</span></span></a><a class="svc hot" href="#ask" data-ask><span class="ico"><svg class="ic"><use href="#i-chat"/></svg></span><span><b data-i18n="svc_ai_t">Ask the AI assistant</b><span data-i18n="svc_ai_d">Type or speak your question in your language.</span></span></a></div>
-</section>
+<section class="band need" id="services" aria-labelledby="needH"><div class="wrap">
+ <h2 id="needH" data-i18n="need_h">What do you need today?</h2>
+ <div class="tiles6">
+  <a class="tile" href="certificates.html"><span class="pic"><img src="img/certificate.svg" alt="" width="200" height="150" loading="lazy"></span><b data-i18n="svc_cert_t">Government certificates</b><span data-i18n="svc_cert_d">Income, caste, domicile, birth and more. Online and offline steps.</span></a>
+  <a class="tile" href="documents.html"><span class="pic"><img src="img/affidavit.svg" alt="" width="200" height="150" loading="lazy"></span><b data-i18n="svc_doc_t">Draft a document</b><span data-i18n="svc_doc_d">Affidavits and rent agreements, ready to print on stamp paper.</span></a>
+  <a class="tile" href="stamp-duty.html"><span class="pic"><img src="img/stamp-duty.svg" alt="" width="200" height="150" loading="lazy"></span><b data-i18n="svc_duty_t">Stamp duty calculator</b><span data-i18n="svc_duty_d">Estimate the stamp paper value for a rent agreement.</span></a>
+  <a class="tile" href="verify.html"><span class="pic"><img src="img/verify.svg" alt="" width="200" height="150" loading="lazy"></span><b data-i18n="svc_ver_t">Verify an e-stamp</b><span data-i18n="svc_ver_d">Check the certificate number and spot fake stamp paper.</span></a>
+  <a class="tile" href="find-notary.html"><span class="pic"><img src="img/notary.svg" alt="" width="200" height="150" loading="lazy"></span><b data-i18n="svc_not_t">Find a notary or vendor</b><span data-i18n="svc_not_d">Approved notaries, stamp vendors and CSCs near you.</span></a>
+  <a class="tile" href="legal-aid.html"><span class="pic"><img src="img/legal-aid.svg" alt="" width="200" height="150" loading="lazy"></span><b data-i18n="svc_aid_t">Free legal aid</b><span data-i18n="svc_aid_d">Helplines, and free lawyers for people who qualify.</span></a>
+ </div>
+</div></section>
+
+<section class="callband" aria-labelledby="callH"><div class="wrap">
+ <h2 id="callH" data-i18n="call_h">Need help right now? Calls are free.</h2>
+ <div class="calls">
+  <a class="call main" href="tel:15100"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>15100</b><span data-i18n="call_aid">Free lawyer and legal advice</span></a>
+  <a class="call sos" href="tel:112"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>112</b><span data-i18n="call_112">Police, fire, ambulance</span></a>
+  <a class="call" href="tel:1930"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>1930</b><span data-i18n="call_1930">Online money fraud</span></a>
+  <a class="call" href="tel:181"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>181</b><span data-i18n="call_181">Women helpline</span></a>
+ </div>
+</div></section>
 
 <section class="band"><div class="wrap">
  <div class="sec-head"><h2 data-i18n="how_h">How NyayMitra helps</h2><p class="lead" data-i18n="how_p">From “what do I need?” to a properly signed document, in three steps.</p></div>
@@ -45,9 +63,10 @@
 </div></section>
 
 <section class="band tint"><div class="wrap">
- <div class="cta rings" style="margin-top:0">
-  <div><h3 data-i18n="cta_t">Need a lawyer but can't afford one?</h3><p data-i18n="cta_d">Women, children, SC/ST communities, workers and people on low incomes can get a free lawyer. Call 15100 or see all helplines.</p></div>
-  <div class="row"><a class="btn w" href="legal-aid.html" data-i18n="svc_aid_t">Free legal aid</a><a class="btn o" style="color:#fff" href="login.html#partner" data-i18n="cta_b2">Register your shop</a></div>
+ <div class="partner">
+  <img src="img/notary.svg" alt="" width="200" height="150" loading="lazy">
+  <div><h3 data-i18n="pt_h">Are you a notary, stamp vendor or CSC operator?</h3><p data-i18n="pt_d">List your shop free so people nearby can find you. An official checks your licence first.</p>
+  <a class="btn" href="login.html#partner" data-i18n="cta_b2">Register your shop</a></div>
  </div>
 </div></section>
 </main>

@@ -6,7 +6,7 @@
 <title>Stamp Duty Calculator · NyayMitra</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Hind:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Mukta:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="duty">
@@ -14,8 +14,9 @@
 
 <section class="phero rings"><div class="wrap">
  <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-i18n="nav_home">Home</a><span aria-hidden="true">/</span><span data-i18n="svc_duty_t">Stamp duty calculator</span></nav>
- <h1 data-i18n="svc_duty_t">Stamp duty calculator</h1>
- <p data-i18n="pg_duty_p">Estimate the stamp paper value for a rent agreement before you go to the vendor.</p>
+ <div class="ptxt"><h1 data-i18n="svc_duty_t">Stamp duty calculator</h1>
+ <p data-i18n="pg_duty_p">Estimate the stamp paper value for a rent agreement before you go to the vendor.</p></div>
+ <img class="phimg" src="img/stamp-duty.svg" alt="" width="200" height="150">
 </div></section>
 
 <main>
@@ -23,24 +24,24 @@
  
  <div class="calc">
   <div class="in">
-   <label for="dState" style="margin-top:0">State</label><select id="dState"></select>
+   <label for="dState" style="margin-top:0" data-i18n="du_state">State</label><select id="dState"></select>
    <div class="two">
-    <div><label for="dRent">Monthly rent (₹)</label><input id="dRent" type="number" min="0" value="15000" inputmode="numeric"></div>
-    <div><label for="dMonths">Duration (months)</label><input id="dMonths" type="number" min="1" value="11" inputmode="numeric"></div>
-    <div><label for="dDep">Security deposit (₹)</label><input id="dDep" type="number" min="0" value="50000" inputmode="numeric"></div>
-    <div><label for="dRate">Rate (%)</label><input id="dRate" type="number" min="0" step="0.05" value="2" inputmode="decimal"></div>
+    <div><label for="dRent" data-i18n="du_rent">Monthly rent (₹)</label><input id="dRent" type="number" min="0" value="15000" inputmode="numeric"></div>
+    <div><label for="dMonths" data-i18n="du_months">Duration (months)</label><input id="dMonths" type="number" min="1" value="11" inputmode="numeric"></div>
+    <div><label for="dDep" data-i18n="du_dep">Security deposit (₹)</label><input id="dDep" type="number" min="0" value="50000" inputmode="numeric"></div>
+    <div><label for="dRate" data-i18n="du_rate">Rate (%)</label><input id="dRate" type="number" min="0" step="0.05" value="2" inputmode="decimal"></div>
    </div>
-   <label for="dBase">Duty is charged on</label>
-   <select id="dBase"><option value="annual">Average annual rent</option><option value="total">Total rent for the term</option><option value="totaldep">Total rent + deposit</option></select>
+   <label for="dBase" data-i18n="du_base">Duty is charged on</label>
+   <select id="dBase"><option value="annual" data-i18n="du_b1">Average annual rent</option><option value="total" data-i18n="du_b2">Total rent for the term</option><option value="totaldep" data-i18n="du_b3">Total rent + deposit</option></select>
   </div>
   <div class="res rings">
-   <span class="small">Estimated stamp duty</span>
+   <span class="small" data-i18n="du_est">Estimated stamp duty</span>
    <div class="result" id="dOut">₹0</div>
    <p class="formula" id="dFormula"></p>
-   <p class="formula">State presets are example rates for learning. Confirm the current rate on your state's registration (IGR) website before buying stamp paper. <span id="dLink"></span></p>
+   <p class="formula"><span data-i18n="du_note">These are example rates for learning. Check your state's registration website before you buy stamp paper.</span> <span id="dLink"></span></p>
    <ul>
-    <li>Affidavits usually need low-value stamp paper (often ₹10 to ₹100).</li>
-    <li>Leases longer than 11 months usually must be registered.</li>
+    <li data-i18n="du_li1">Affidavits usually need low-value stamp paper (often ₹10 to ₹100).</li>
+    <li data-i18n="du_li2">Leases longer than 11 months usually must be registered.</li>
    </ul>
   </div>
  </div>

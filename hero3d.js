@@ -1,11 +1,15 @@
 /* 3D hero: a rubber stamp presses a "check before you sign" seal onto stamp paper.
    three.js draws it, GSAP times it. If WebGL or the CDN is unavailable, the SVG picture stays. */
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
-import { gsap } from 'https://cdn.jsdelivr.net/npm/gsap@3.13.0/+esm';
-
+/* Phones show a light SVG picture instead, so the 3D libraries are only downloaded on bigger screens. */
+let THREE, gsap;
 const fig = document.querySelector('.hero .fig');
-if (fig && getComputedStyle(fig).display !== 'none') start();
-else if (fig) matchMedia('(min-width:601px)').addEventListener('change', e => { if (e.matches && !fig.querySelector('canvas')) start() });
+const wide = matchMedia('(min-width:601px)');
+const boot = async () => {
+  if (fig.querySelector('canvas')) return;
+  try { [THREE, { gsap }] = await Promise.all([import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'), import('https://cdn.jsdelivr.net/npm/gsap@3.13.0/+esm')]) } catch (e) { return }
+  start();
+};
+if (fig) { if (wide.matches) boot(); else wide.addEventListener('change', e => { if (e.matches) boot() }) }
 
 function tex(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;

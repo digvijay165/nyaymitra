@@ -125,6 +125,8 @@ window.NM = (() => {
     print: '<path d="M7 9V3h10v6"/><rect x="3.5" y="9" width="17" height="8" rx="1.5"/><path d="M7 14h10v7H7z"/>',
     phone: '<path d="M5 4h3.5l1.8 4.4-2.3 1.4a11 11 0 006.2 6.2l1.4-2.3L20 15.5V19a1.5 1.5 0 01-1.6 1.5A16 16 0 013.5 5.6 1.5 1.5 0 015 4z"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/>',
+    home: '<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5M10 20v-5.5h4V20"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>'
   };
   const L = window.NML;
@@ -167,9 +169,14 @@ window.NM = (() => {
           <p style="margin-top:14px">${tr('ft_tag', 'Free help with legal paperwork for every Indian, in plain language.')}</p></div>
         <div><h4>${tr('ft_services', 'Services')}</h4><a href="index.html">${tr('nav_home', 'Home')}</a><a href="certificates.html">${tr('svc_cert_t', 'Government certificates')}</a><a href="documents.html">${tr('svc_doc_t', 'Draft a document')}</a><a href="stamp-duty.html">${tr('svc_duty_t', 'Stamp duty calculator')}</a><a href="verify.html">${tr('svc_ver_t', 'Verify an e-stamp')}</a><a href="find-notary.html">${tr('nav_notary', 'Find a notary')}</a></div>
         <div><h4>${tr('ft_partners', 'For partners')}</h4><a href="login.html#partner">${tr('cta_b2', 'Register your shop')}</a><a href="login.html#csc">${tr('ft_csc', 'CSC operator login')}</a><a href="login.html#official">${tr('ft_off', 'Official login')}</a><a href="login.html#citizen">${tr('ft_cit', 'Citizen login')}</a></div>
-        <div><h4>${tr('ft_urgent', 'Urgent help')}</h4><a href="legal-aid.html"><b>112</b> Emergency</a><a href="legal-aid.html"><b>15100</b> ${tr('svc_aid_t', 'Free legal aid')}</a><a href="legal-aid.html"><b>1930</b> Cyber fraud</a></div>
+        <div><h4>${tr('ft_urgent', 'Urgent help')}</h4><a href="tel:112"><b>112</b> ${tr('call_112', 'Police, fire, ambulance')}</a><a href="tel:15100"><b>15100</b> ${tr('svc_aid_t', 'Free legal aid')}</a><a href="tel:1930"><b>1930</b> ${tr('call_1930', 'Online money fraud')}</a><a href="legal-aid.html">${tr('ft_allhelp', 'All helplines')}</a></div>
       </div>
       <div class="ft-bot">${tr('ft_disc', 'NyayMitra is a student project. It is not a government website and does not give legal advice, notarize documents or certify stamp paper.')}</div>`;
+    }
+    /* phone bottom bar: the four things people reach for most */
+    if (!document.querySelector('.tabbar')) {
+      const tb = [['index.html', 'home', tr('nav_home', 'Home'), ''], ['index.html#services', 'grid', tr('tb_services', 'Services'), ''], ['#ask', 'mic', tr('tb_speak', 'Speak'), ' data-ask="mic"'], ['tel:15100', 'phone', tr('tb_call', 'Call help'), '']];
+      document.body.insertAdjacentHTML('beforeend', `<nav class="tabbar" aria-label="Quick">${tb.map(([h, i, l, x], n) => `<a href="${h}"${x}${n === 0 && here === 'index.html' ? ' aria-current="page"' : ''}${n === 2 ? ' class="mid"' : ''}><span>${icon(i)}</span>${l}</a>`).join('')}</nav>`);
     }
   }
 

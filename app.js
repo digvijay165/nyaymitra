@@ -6,7 +6,7 @@ const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');cle
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 
 /* ---------- assistant drawer markup (every page) ---------- */
-if($('.hero')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('pre');setTimeout(()=>document.documentElement.classList.remove('pre'),1800)}
+if($('.hero')&&matchMedia('(min-width:601px)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('pre');setTimeout(()=>document.documentElement.classList.remove('pre'),1200)}
 if(!$('#ask'))document.body.insertAdjacentHTML('beforeend','<button type="button" class="fab" id="fab" data-ask aria-label="Ask the AI assistant"><svg class="ic"><use href="#i-chat"/></svg><span data-i18n="fab">Ask NyayMitra</span></button>\n<div class="scrim" id="scrim"></div>\n<aside class="drawer" id="ask" role="dialog" aria-modal="true" aria-labelledby="drTitle" aria-hidden="true">\n <div class="dr-hd">\n  <span class="av"><svg class="ic"><use href="#i-chat"/></svg></span>\n  <div><b id="drTitle" data-i18n="dr_title">NyayMitra assistant</b><small id="drMode" data-i18n="dr_sub">Answers in your language</small></div>\n  <span class="sp"></span>\n  <button type="button" class="iconbtn" id="setBtn" aria-label="Assistant settings" aria-expanded="false"><svg class="ic"><use href="#i-gear"/></svg></button>\n  <button type="button" class="iconbtn" id="drClose" aria-label="Close assistant"><svg class="ic"><use href="#i-x"/></svg></button>\n </div>\n <div class="dr-set" id="drSet" hidden>\n  <label for="vLang">Voice language</label>\n  <select id="vLang"></select>\n  <label for="gKey">Free Gemini API key (optional)</label><input id="gKey" type="password" autocomplete="off" placeholder="From aistudio.google.com">\n  <label for="gModel">Model name</label><input id="gModel" value="gemini-2.5-flash">\n  <div class="row" style="margin-top:12px"><button class="btn" id="gSave" type="button">Save</button><button class="btn o" id="gClear" type="button">Remove key</button></div>\n  <p class="small" style="margin:10px 0 0">Without a key the assistant uses its built-in answers. The key stays in this browser.</p>\n </div>\n <div class="msgs" id="msgs" aria-live="polite"></div>\n <div class="sugg" id="sugg"></div>\n <form class="dr-in" id="chatForm">\n  <button type="button" class="mic" id="mic" aria-label="Speak your question"><svg class="ic"><use href="#i-mic"/></svg></button>\n  <input id="chatIn" data-i18n-ph="dr_ph" placeholder="Type your question…" aria-label="Your question" autocomplete="off">\n  <button class="send" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>\n </form>\n</aside>');
 if(!$('#toast'))document.body.insertAdjacentHTML('beforeend','<div class="toast" id="toast" role="status"></div>');
 
@@ -81,7 +81,7 @@ const kbAnswer=q=>{const t=q.toLowerCase();let best=null,sc=0;for(const e of KB)
  if(!best)return isHi(q)?'माफ़ कीजिए, यह मुझे अभी नहीं पता। आप प्रमाण पत्र, नोटरी, हलफनामा, स्टांप पेपर, किराया अनुबंध, RTI, उपभोक्ता शिकायत या मुफ्त कानूनी सहायता के बारे में पूछ सकते हैं।':'I don\'t know that one yet. Try asking about certificates, notary, affidavits, stamp paper, rent agreements, RTI, consumer complaints, FIR or free legal aid. (Connect a free Gemini key to answer anything.)';
  return isHi(q)?best.hi:best.en};
 /* built-in answers exist in English and Hindi only: say so for other languages */
-const L=window.NML;
+const L=window.NML;const tr=(k,en)=>{const v=L?L.t(k):k;return v===k?en:v};
 const kbNote=(q,a)=>L&&(!['en','hi','mr'].includes(L.lang)||L.nonLatinOther(q))?L.t('kb_note')+'\n\n'+a:a;
 const askGemini=async q=>{const key=store.get('gKey','');if(!key)return null;
  const model=store.get('gModel','gemini-2.5-flash');
@@ -92,7 +92,7 @@ const drawer=$('#ask'),scrim=$('#scrim');let lastFocus=null;
 const openChat=q=>{lastFocus=document.activeElement;drawer.classList.add('on');scrim.classList.add('on');drawer.setAttribute('aria-hidden','false');$('#fab').hidden=true;document.body.style.overflow='hidden';
  if(q)ask(q);else setTimeout(()=>$('#chatIn').focus(),250)};
 const closeChat=()=>{drawer.classList.remove('on');scrim.classList.remove('on');drawer.setAttribute('aria-hidden','true');$('#fab').hidden=false;document.body.style.overflow='';if(location.hash=='#ask')history.replaceState(null,'',location.pathname);if(lastFocus)lastFocus.focus()};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){e.preventDefault();openChat()}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){e.preventDefault();openChat();if(a.dataset.ask=='mic')setTimeout(()=>mic.click(),300)}});
 $('#drClose').onclick=closeChat;scrim.onclick=closeChat;
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&drawer.classList.contains('on'))closeChat()});
 $('#setBtn').onclick=()=>{const s=$('#drSet');s.hidden=!s.hidden;$('#setBtn').setAttribute('aria-expanded',!s.hidden)};
@@ -199,7 +199,8 @@ $('#printDoc').onclick=()=>{document.body.classList.add('printing');try{window.p
 if($('#dState')){
 const DUTY={'Custom':{r:2,b:'annual',u:''},'Delhi (example)':{r:2,b:'annual',u:'https://revenue.delhi.gov.in'},'Karnataka (example)':{r:1,b:'annual',u:'https://igr.karnataka.gov.in'},'Maharashtra (example)':{r:0.25,b:'totaldep',u:'https://igrmaharashtra.gov.in'},'Tamil Nadu (example)':{r:1,b:'totaldep',u:'https://tnreginet.gov.in'},'Uttar Pradesh (example)':{r:2,b:'annual',u:'https://igrsup.gov.in'}};
 const dState=$('#dState');dState.innerHTML=Object.keys(DUTY).map(s=>`<option>${esc(s)}</option>`).join('');
-const calc=()=>{const rent=+$('#dRent').value||0,m=Math.max(1,+$('#dMonths').value||1),dp=+$('#dDep').value||0,r=+$('#dRate').value||0,b=$('#dBase').value;
+const pos=id=>Math.max(0,+$('#'+id).value||0);
+const calc=()=>{const rent=pos('dRent'),m=Math.max(1,Math.round(pos('dMonths'))||1),dp=pos('dDep'),r=pos('dRate'),b=$('#dBase').value;
  const total=rent*m,annual=m>12?total/(m/12):total;
  const B=b=='annual'?annual:b=='total'?total:total+dp;const duty=B*r/100;
  $('#dOut').textContent=inr(duty);
@@ -221,7 +222,7 @@ const FLAGS=['Bought from someone who is not a licensed vendor, bank or SHCIL ce
 $('#flags').innerHTML=FLAGS.map((f,i)=>`<label class="flag" for="fl${i}"><input type="checkbox" id="fl${i}"><span>${esc(f)}</span></label>`).join('');
 $('#flags').addEventListener('change',()=>{const n=$('#flags').querySelectorAll('input:checked').length;
  flagMeter(n)});
-function flagMeter(n){const lv=n==0?['No warning signs ticked','var(--g)',8]:n==1?['Be careful: verify before you sign','#d99a14',45]:['High risk: do not use this paper','var(--red)',Math.min(100,45+n*14)];
+function flagMeter(n){const lv=n==0?[tr('fl_0','No warning signs ticked'),'var(--g)',8]:n==1?[tr('fl_1','Be careful: verify before you sign'),'#d99a14',45]:[tr('fl_2','High risk: do not use this paper'),'var(--red)',Math.min(100,45+n*14)];
  $('#flagOut').innerHTML=`<div style="margin:16px 0 6px;display:flex;justify-content:space-between;font-weight:600;font-size:15px"><span>${lv[0]}</span><span class="small">${n} of ${FLAGS.length}</span></div><div class="meter"><i style="width:${lv[2]}%;background:${lv[1]}"></i></div>${n>=2?'<p class="small">Verify at the sub-registrar office and report suspected fakes to the police.</p>':''}`}
 flagMeter(0);
 
@@ -229,7 +230,7 @@ flagMeter(0);
 /* ---------- nearby & directory ---------- */
 if($('#city')){
 const city=$('#city');city.value=store.get('city','');
-const Q=[['Notary near me','notary public'],['Stamp vendor','stamp vendor'],['e-Stamp centre','e-stamp centre'],['CSC centre','common service centre']];
+const Q=[[tr('mp_not','Notary near me'),'notary public'],[tr('mp_ven','Stamp vendor'),'stamp vendor'],[tr('mp_est','e-Stamp centre'),'e-stamp centre'],[tr('mp_csc','CSC centre'),'common service centre']];
 const renderMap=()=>{const c=city.value.trim();store.set('city',c);
  $('#mapBtns').innerHTML=Q.map(([l,q])=>`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q+' '+(c||'near me'))}">${NM.icon('pin')}${esc(l)}</a>`).join('')};
 city.addEventListener('input',renderMap);renderMap();
@@ -244,7 +245,7 @@ renderDir();
 /* ---------- help ---------- */
 if($('#helpGrid')){
 const HELP=[['15100','Free legal aid (NALSA)','Free lawyer and advice through Legal Services Authorities.','https://nalsa.gov.in'],['112','Emergency','Police, fire and ambulance anywhere in India.',''],['1930','Cyber fraud','Report online money fraud fast; also cybercrime.gov.in.','https://cybercrime.gov.in'],['1915','Consumer helpline','Complaints about products and services; then e-Daakhil.','https://edaakhil.nic.in'],['181','Women helpline','Support for women facing violence or harassment.',''],['1098','Childline','Help for children in need of care and protection.',''],['Tele-Law','Free advice by video','Talk to a panel lawyer from your nearest CSC.','https://www.tele-law.in'],['RTI','Right to Information','File RTI to central ministries online for ₹10.','https://rtionline.gov.in'],['eCourts','Case status','Check your court case status and orders.','https://services.ecourts.gov.in']];
-$('#helpGrid').innerHTML=HELP.map(([n,t,d,u])=>`<div class="${n=='112'?'sos':''}"><div class="num">${esc(n)}</div><b>${esc(t)}</b><p class="small" style="margin:4px 0">${esc(d)}</p>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/https:\/\/(www\.)?/,''))}</a>`:''}</div>`).join('');
+$('#helpGrid').innerHTML=HELP.map(([n,t,d,u])=>`<div class="${n=='112'?'sos':''}"><div class="num">${esc(n)}</div><b>${esc(t)}</b><p class="small" style="margin:4px 0">${esc(d)}</p><div class="hact">${/^\d+$/.test(n)?`<a class="btn${n=='112'?' w':''}" href="tel:${n}">${NM.icon('phone')}${tr('call_now','Call')} ${n}</a>`:''}${u?`<a class="hlink" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/https:\/\/(www\.)?/,''))}</a>`:''}</div></div>`).join('');
 }
 if(L)L.apply();
 if(location.hash=='#ask')openChat();
