@@ -87,15 +87,14 @@ function drawGoogle(){
   google.accounts.id.renderButton(el,{theme:'outline',size:'large',shape:'rectangular',text:el.dataset.text,width:Math.min(360,el.parentElement.clientWidth||320),locale:(window.NML&&NML.lang)||'en'})};
  if(window.google?.accounts?.id)go();else{let n=0;const t=setInterval(()=>{if(window.google?.accounts?.id){clearInterval(t);go()}else if(++n>40){clearInterval(t);el.innerHTML='<p class="small">Google sign-in could not load. Check the internet connection.</p>'}},150)}
 }
-function onGoogle(res){
+async function onGoogle(res){
  const err=$('#err');if(err)err.textContent='';
  try{
-  const g=NM.readGoogle(res.credential);
-  if(mode=='signup'&&role!='official'){gv=g;render();return}
-  const u=NM.googleLogin(g,role);
+  if(mode=='signup'&&role!='official'){gv=await NM.readGoogle(res.credential);render();return}
+  const u=await NM.googleLogin(res.credential,role);
   if(u){location.href='dashboard.html';return}
-  gv=g;mode='signup';render();toast('No account uses this Gmail yet. Finish signing up below.');
- }catch(x){if(err)err.textContent=x.message}
+  gv=await NM.readGoogle(res.credential);mode='signup';render();toast('No account uses this Gmail yet. Finish signing up below.');
+ }catch(x){const e=$('#err');if(e)e.textContent=x.message;else toast(x.message)}
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3500)}
 function render(){
@@ -120,7 +119,7 @@ function render(){
      :`<p class="small" style="margin:10px 0 0">Have a Gmail? Google can fill in your name and verify your email. This is optional.</p>${gArea('signup_with')}${or('or sign up with your mobile number')}`):''}
    <div class="two">${fields}</div>
    <div class="two"><div>${pw('password','Password (8+ characters)','new-password')}</div><div>${pw('confirm','Confirm password','new-password')}</div></div>
-   <label class="check" for="i_ok"><input type="checkbox" id="i_ok" name="ok"><span>I understand this is a student demo and my account is saved only in this browser.${role=='partner'?' The licence number I enter is genuine.':''}</span></label>
+   <label class="check" for="i_ok"><input type="checkbox" id="i_ok" name="ok"><span>I agree that NyayMitra keeps my details to run my account. It is a student project, not a government service.${role=='partner'?' The licence number I enter is genuine.':''}</span></label>
    <div class="err" id="err" role="alert"></div>
    <button class="btn" style="width:100%">Create account</button>`;
   if(gv){const n=$('#i_name');if(n&&!n.value)n.value=gv.name}
@@ -152,7 +151,7 @@ $('#f').addEventListener('submit',async e=>{
    if(!d.ok)throw Error('Please tick the box to continue.');
    if(role=='partner'&&(!d.shop||!d.lic||!d.city))throw Error('Shop name, licence number and city are required.');
    if(role=='csc'&&!d.cscId)throw Error('Enter your CSC ID.');
-   if(gv){d.email=gv.email;d.emailVerified=true;d.googleSub=gv.sub}
+   if(gv){d.email=gv.email;d.googleCredential=gv.credential}
    delete d.ok;await NM.register({...d,role});
   }
   location.href='dashboard.html';

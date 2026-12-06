@@ -1,8 +1,8 @@
-/* NyayMitra accounts (demo).
-   Everything is stored in this browser's localStorage, passwords as salted SHA-256 hashes.
-   For a real launch, replace these functions with a free backend such as Supabase or Firebase Auth. */
+/* NyayMitra accounts.
+   Accounts and applications live in a Supabase Postgres database behind the NyayMitra API (FastAPI).
+   The browser keeps only a signed session token and a copy of the signed-in user. */
 window.NM = (() => {
-  const K = { users: 'nm_users', session: 'nm_session', apps: 'nm_apps' };
+  const K = { session: 'nm_session' };
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (e) { return d } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,90 +14,63 @@ window.NM = (() => {
     official: { n: 'Official (admin)', hi: 'अधिकारी', d: 'NyayMitra team: approve partners, manage users' }
   };
   const STATUS = ['Submitted', 'Under verification', 'Approved', 'Rejected', 'Delivered'];
-
-  const rand = () => { const a = new Uint8Array(8); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256)); return [...a].map(x => x.toString(16).padStart(2, '0')).join('') };
-  async function hash(pw, salt) {
-    const data = new TextEncoder().encode(salt + ':' + pw);
-    if (crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', data); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') }
-    let h = 5381; for (const c of data) h = ((h * 33) ^ c) >>> 0; return 'w' + h.toString(16);
-  }
-  /* mobile → last 10 digits; email → lowercase */
-  const normId = s => { s = String(s || '').trim(); return s.includes('@') ? s.toLowerCase() : s.replace(/\D/g, '').slice(-10) };
-
-  const users = () => get(K.users, []);
-  const saveUsers = l => set(K.users, l);
-  const find = id => { const n = normId(id); return n ? users().find(u => u.mobile === n || (u.email && u.email === n)) : null };
-  const strip = u => { if (!u) return u; const { hash, salt, ...r } = u; return r };
-
-  async function register(d, { keepSession = false } = {}) {
-    const list = users();
-    const mobile = normId(d.mobile), email = (d.email || '').trim().toLowerCase();
-    if (!d.name || d.name.trim().length < 2) throw Error('Please enter your full name.');
-    if (!/^[6-9]\d{9}$/.test(mobile)) throw Error('Enter a valid 10-digit Indian mobile number.');
-    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw Error('That email address does not look right.');
-    if (list.some(u => u.mobile === mobile)) throw Error('An account with this mobile number already exists. Please log in.');
-    if (email && list.some(u => u.email === email)) throw Error('An account with this email already exists.');
-    if ((d.password || '').length < 8) throw Error('Password must be at least 8 characters.');
-    if (d.role === 'official' && !keepSession)
-      throw Error('Official accounts cannot be created here. Sign in with an approved Google account, or ask an existing official to add you.');
-    const salt = rand();
-    const { password, confirm, ...rest } = d;
-    const u = { ...rest, id: 'u' + Date.now().toString(36) + rand().slice(0, 4), name: d.name.trim(), mobile, email, salt, hash: await hash(d.password, salt), created: Date.now() };
-    if (u.role === 'partner') u.status = 'pending';
-    list.push(u); saveUsers(list);
-    if (!keepSession) set(K.session, { id: u.id, at: Date.now() });
-    return strip(u);
-  }
-  async function login(id, pw, role) {
-    const u = find(id);
-    if (!u || u.hash !== await hash(pw, u.salt)) throw Error('Wrong mobile/email or password.');
-    if (role && u.role !== role) throw Error(`This is a ${ROLES[u.role].n} account. Choose the “${ROLES[u.role].n}” option and try again.`);
-    set(K.session, { id: u.id, at: Date.now() });
-    return strip(u);
-  }
-  /* ---------- Google (Gmail) verification ----------
-     Google Identity Services gives the page a signed ID token. A static site has no server to check the
-     signature, so this demo checks the token's audience, issuer, expiry and email_verified claims only.
-     A real launch should send the token to a backend (or Firebase Auth / Supabase) to verify it. */
   const CFG = window.NM_CONFIG || {};
+
+  /* the API speaks snake_case; the pages use camelCase */
+  const camel = k => k.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+  const snake = k => k.replace(/[A-Z]/g, c => '_' + c.toLowerCase());
+  function fromApi(x) {
+    if (Array.isArray(x)) return x.map(fromApi);
+    if (!x || typeof x !== 'object') return x;
+    const o = {};
+    for (const [k, v] of Object.entries(x)) o[camel(k)] = v;
+    if (o.createdAt) o.created = Date.parse(o.createdAt);
+    if (o.updatedAt) o.updated = Date.parse(o.updatedAt);
+    if (o.reviewedAt) o.reviewed = Date.parse(o.reviewedAt);
+    return o;
+  }
+  const toApi = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [snake(k), v]));
+
+  const session = () => get(K.session, null);
+  async function api(method, path, body) {
+    const s = session(), h = { 'Content-Type': 'application/json' };
+    if (s && s.token) h.Authorization = 'Bearer ' + s.token;
+    let r;
+    try { r = await fetch((CFG.apiBase || '') + '/api' + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(toApi(body)) }) }
+    catch (e) { throw Error('Could not reach NyayMitra. Check your internet connection and try again.') }
+    let data = null; try { data = await r.json() } catch (e) {}
+    if (!r.ok) {
+      if (r.status === 401 && s) { logout(); slot() }
+      const d = data && data.detail;
+      throw Error(typeof d === 'string' ? d : Array.isArray(d) ? 'Please check the details you entered.' : 'Something went wrong. Please try again.');
+    }
+    return fromApi(data);
+  }
+  const keep = res => { set(K.session, { token: res.token, user: res.user }); slot(); return res.user };
+  const remember = u => { const s = session(); if (s) { s.user = u; set(K.session, s); slot() } return u };
+
+  async function register(d) {
+    const { confirm, ok, ...body } = d;
+    if ((body.password || '').length < 8) throw Error('Password must be at least 8 characters.');
+    return keep(await api('POST', '/auth/register', body));
+  }
+  const login = async (id, password, role) => keep(await api('POST', '/auth/login', { id, password, role }));
+
+  /* ---------- Google (Gmail) sign-in: the server checks Google's signature ---------- */
   const googleOn = () => !!CFG.googleClientId;
-  function readGoogle(credential) {
-    let p;
-    try { const b = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); p = JSON.parse(decodeURIComponent([...atob(b)].map(c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join(''))) }
-    catch (e) { throw Error('Google sign-in failed. Please try again.') }
-    if (p.aud !== CFG.googleClientId || !/accounts\.google\.com$/.test(p.iss) || p.exp * 1000 < Date.now()) throw Error('Google sign-in could not be checked. Please try again.');
-    if (!p.email_verified) throw Error('Google says this email is not verified yet. Verify it with Google first.');
-    return { email: String(p.email).toLowerCase(), name: p.name || '', sub: p.sub };
-  }
-  const isAdminEmail = e => (CFG.adminEmails || []).map(x => String(x).trim().toLowerCase()).includes(e);
-  /* returns the signed-in user, or null when this Gmail has no account yet (sign up next) */
-  function googleLogin(g, role) {
-    const list = users();
-    let u = list.find(x => x.email === g.email);
-    if (role === 'official') {
-      if (u && u.role !== 'official') throw Error(`This Gmail belongs to a ${ROLES[u.role].n} account, not an official.`);
-      if (!u) {
-        if (!isAdminEmail(g.email)) throw Error('This Gmail is not on the NyayMitra admin list. Ask the project team to add it.');
-        u = { id: 'u' + Date.now().toString(36) + rand().slice(0, 4), role: 'official', name: g.name || g.email, email: g.email, mobile: '', emailVerified: true, googleSub: g.sub, created: Date.now() };
-        list.push(u); saveUsers(list);
-      }
-    } else if (!u) return null;
-    else if (role && u.role !== role) throw Error(`This Gmail is linked to a ${ROLES[u.role].n} account. Choose the “${ROLES[u.role].n}” option and try again.`);
-    if (!u.emailVerified) { u.emailVerified = true; u.googleSub = g.sub; saveUsers(list) }
-    set(K.session, { id: u.id, at: Date.now() });
-    return strip(u);
+  /* sign-up: returns {email, name, credential} to fill the form */
+  async function readGoogle(credential) { const g = await api('POST', '/auth/google/check', { credential }); return { ...g, credential } }
+  /* log in: returns the user, or null when this Gmail has no account yet (sign up next) */
+  async function googleLogin(credential, role) {
+    const r = await api('POST', '/auth/google', { credential, role });
+    return r.needsSignup ? null : keep(r);
   }
 
-  const current = () => { const s = get(K.session, null); return s ? strip(users().find(u => u.id === s.id)) || null : null };
+  const current = () => (session() || {}).user || null;
   const logout = () => { try { localStorage.removeItem(K.session) } catch (e) {} };
-  const update = (id, patch) => { const l = users(); const u = l.find(x => x.id === id); if (!u) return null; delete patch.hash; delete patch.salt; Object.assign(u, patch); saveUsers(l); return strip(u) };
-  const remove = id => saveUsers(users().filter(u => u.id !== id));
-  const all = () => users().map(strip);
-  const partners = () => all().filter(u => u.role === 'partner' && u.status === 'approved');
-
-  const apps = () => get(K.apps, []);
-  const saveApps = a => set(K.apps, a);
-  const newId = () => 'a' + Date.now().toString(36) + rand().slice(0, 4);
+  /* refresh the saved copy of the signed-in user from the server */
+  const refresh = async () => remember(await api('GET', '/me'));
+  const partners = () => api('GET', '/partners');
 
   /* ---------- icons (one sprite, used as <svg class="ic"><use href="#i-name"/></svg>) ---------- */
   const P = {
@@ -197,5 +170,5 @@ window.NM = (() => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', slot); else slot();
   window.addEventListener('storage', slot);
 
-  return { ROLES, STATUS, esc, icon, register, login, googleOn, readGoogle, googleLogin, current, logout, update, remove, all, partners, apps, saveApps, newId, slot, get, set };
+  return { ROLES, STATUS, esc, icon, api, register, login, googleOn, readGoogle, googleLogin, current, refresh, remember, logout, partners, slot, get, set };
 })();

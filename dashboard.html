@@ -27,6 +27,7 @@
 <footer id="siteFooter"></footer>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="config.js"></script>
 <script src="i18n.js"></script>
 <script src="auth.js"></script>
 <script src="app.js"></script>
@@ -44,9 +45,21 @@ const inp=(id,l,v='',t='text',x='')=>`<div><label for="${id}">${esc(l)}</label><
 const tiles=a=>`<div class="tiles">${a.map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
 const val=(f,k)=>(f.elements[k]?.value||'').trim();
 
-let me=NM.current(),cscQ='';
-if(!me){location.replace('login.html')}
-else render();
+let me=NM.current(),cscQ='',APPS=[],USERS=[];
+const fail=x=>toast(x.message||'Something went wrong. Please try again.');
+/* run a server call, then reload the data and redraw */
+const act=async(fn,msg)=>{try{await fn();if(msg)toast(msg);await load()}catch(x){fail(x)}};
+async function load(){
+ if(!NM.current()){location.replace('login.html');return}
+ try{
+  me=await NM.refresh();
+  APPS=me.role=='partner'?[]:await NM.api('GET','/apps');
+  USERS=me.role=='official'?await NM.api('GET','/admin/users'):[];
+  render();
+ }catch(x){if(!NM.current())location.replace('login.html');else $('#app').innerHTML=`<div class="status bad">${esc(x.message)} <button type="button" class="btn o" id="retry">Try again</button></div>`,$('#retry').onclick=load}
+}
+if(!me)location.replace('login.html');
+else{$('#app').innerHTML='<p class="empty">Loading your dashboard…</p>';load()}
 
 function render(){
  me=NM.current();if(!me){location.replace('login.html');return}
@@ -57,8 +70,7 @@ function render(){
 
 /* ---------------- citizen ---------------- */
 function citizen(){
- const all=NM.apps();
- const mine=all.filter(a=>a.owner===me.id||a.mobile===me.mobile).sort((a,b)=>b.updated-a.updated);
+ const mine=APPS;
  const done=mine.filter(a=>/Approved|Delivered/.test(a.status)).length;
  const draft=NM.get('draft',{});const hasDraft=Object.values(draft).some(v=>String(v).trim());
  $('#app').innerHTML=tiles([[mine.length,'applications tracked'],[mine.length-done,'still in progress'],[done,'approved or delivered']])+
@@ -80,8 +92,7 @@ function citizen(){
  </div>`;
  bindProfile();
  $('#addApp').onsubmit=e=>{e.preventDefault();const f=e.target;
-  const a={id:NM.newId(),owner:me.id,mobile:me.mobile,citizen:me.name,cert:val(f,'cert'),appNo:val(f,'appNo'),applied:val(f,'applied'),status:'Submitted',updated:Date.now()};
-  NM.saveApps([a,...NM.apps()]);toast('Added to your tracker');render()};
+  act(()=>NM.api('POST','/apps',{cert:val(f,'cert'),appNo:val(f,'appNo'),applied:val(f,'applied')||null}),'Added to your tracker')};
  bindAppActions();
 }
 
@@ -109,14 +120,14 @@ function partner(){
  $('#listing').onsubmit=e=>{e.preventDefault();const f=e.target;
   const p={ptype:val(f,'ptype'),shop:val(f,'shop'),lic:val(f,'lic'),area:val(f,'area'),city:val(f,'city'),timings:val(f,'timings'),stamps:val(f,'stamps'),showPhone:f.elements.showPhone.checked,open:f.elements.open.checked};
   if(!p.shop||!p.lic||!p.city){toast('Shop name, licence number and city are required');return}
-  if(p.lic!==me.lic||p.ptype!==me.ptype||me.status=='rejected')p.status='pending';
-  NM.update(me.id,p);toast(p.status=='pending'?'Saved and sent for review':'Listing saved');render()};
+  const again=p.lic!==me.lic||p.ptype!==me.ptype||me.status=='rejected';
+  act(async()=>NM.remember(await NM.api('PATCH','/me/listing',p)),again?'Saved and sent for review':'Listing saved')};
 }
 function shopCard(s){return `<div class="shop"><div class="t">${esc(s.ptype||'Partner')}${s.open===false?' · Closed now':''}</div><h3>${esc(s.shop||s.name)}</h3><div>${esc(s.area||'')}${s.area?', ':''}${esc(s.city||'')}</div>${s.timings?`<div class="small">${esc(s.timings)}</div>`:''}${s.stamps?`<div class="small">Stamps: ${esc(s.stamps)}</div>`:''}${s.showPhone?`<div>Phone: ${esc(s.mobile)}</div>`:''}<div class="small">Licence: ${esc(s.lic||'—')}</div></div>`}
 
 /* ---------------- CSC operator ---------------- */
 function csc(){
- const all=NM.apps().filter(a=>a.cscOwner===me.id).sort((a,b)=>b.updated-a.updated);
+ const all=APPS;
  const list=all.filter(a=>[a.citizen,a.mobile,a.cert,a.appNo].join(' ').toLowerCase().includes(cscQ.toLowerCase()));
  const done=all.filter(a=>/Approved|Delivered/.test(a.status)).length;
  const fees=all.reduce((s,a)=>s+(+a.fee||0),0);
@@ -140,14 +151,14 @@ function csc(){
  $('#newApp').onsubmit=e=>{e.preventDefault();const f=e.target;const m=val(f,'mobile').replace(/\D/g,'').slice(-10);
   if(!val(f,'citizen')){toast('Enter the citizen name');return}
   if(!/^[6-9]\d{9}$/.test(m)){toast('Enter a valid 10-digit mobile number');return}
-  NM.saveApps([{id:NM.newId(),cscOwner:me.id,cscName:me.centre||me.name,citizen:val(f,'citizen'),mobile:m,cert:val(f,'cert'),appNo:val(f,'appNo'),fee:val(f,'fee'),status:val(f,'status'),updated:Date.now()},...NM.apps()]);
-  toast('Application saved');csc()};
+  const fee=val(f,'fee');
+  act(()=>NM.api('POST','/apps',{citizen:val(f,'citizen'),mobile:m,cert:val(f,'cert'),appNo:val(f,'appNo'),fee:fee===''?null:+fee,status:val(f,'status')}),'Application saved')};
  bindAppActions();
 }
 
 /* ---------------- official ---------------- */
 function official(){
- const users=NM.all(),apps=NM.apps();
+ const users=USERS,apps=APPS;
  const c=r=>users.filter(u=>u.role==r).length;
  const pend=users.filter(u=>u.role=='partner'&&u.status!='approved'&&u.status!='rejected');
  $('#app').innerHTML=tiles([[c('citizen'),'citizens'],[users.filter(u=>u.role=='partner'&&u.status=='approved').length,'approved partners'],[pend.length,'waiting for approval'],[c('csc'),'CSC operators'],[apps.length,'applications tracked']])+
@@ -160,7 +171,7 @@ function official(){
    <td>${esc(u.name)}${u.id===me.id?' (you)':''}</td><td>${esc(NM.ROLES[u.role].n)}</td><td>${esc(u.mobile)}</td><td>${esc(u.state||'')}</td><td>${esc(day(u.created))}</td>
    <td>${u.role=='partner'?badge(u.status||'pending'):''}</td>
    <td>${u.id===me.id?'':`<button type="button" class="link r" data-rm="${esc(u.id)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
-  <p class="small">Removing an account also lets that person sign up again (the demo's way to reset a forgotten password).</p>
+  <p class="small">Removing an account deletes it and everything it filed. The person can then sign up again (the way to reset a forgotten password).</p>
  </div>
  <div class="sec grid2">
   <form class="panel" id="addOff"><h2>Add another official</h2>
@@ -172,15 +183,15 @@ function official(){
  bindProfile();
  $('#app').onclick=e=>{
   const ap=e.target.closest('[data-ap]'),rj=e.target.closest('[data-rj]'),rm=e.target.closest('[data-rm]');
-  if(ap){NM.update(ap.dataset.ap,{status:'approved',reviewedBy:me.name,reviewed:Date.now()});toast('Partner approved: now listed on the site');official()}
-  if(rj){NM.update(rj.dataset.rj,{status:'rejected',reviewedBy:me.name,reviewed:Date.now()});toast('Partner rejected');official()}
-  if(rm){const u=NM.all().find(x=>x.id===rm.dataset.rm);if(!u)return;
+  if(ap)act(()=>NM.api('POST',`/admin/partners/${ap.dataset.ap}/review`,{status:'approved'}),'Partner approved: now listed on the site');
+  if(rj)act(()=>NM.api('POST',`/admin/partners/${rj.dataset.rj}/review`,{status:'rejected'}),'Partner rejected');
+  if(rm){const u=USERS.find(x=>x.id===rm.dataset.rm);if(!u)return;
    $('#confirmBox').innerHTML=`<div class="status bad" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--card);border:1.5px solid var(--red);box-shadow:0 8px 30px #0004;max-width:92vw">Remove <b>${esc(u.name)}</b> (${esc(NM.ROLES[u.role].n)})? This cannot be undone. <div class="row" style="margin-top:8px"><button type="button" class="btn" data-yes="${esc(u.id)}">Remove</button><button type="button" class="btn o" data-no>Cancel</button></div></div>`}
-  const y=e.target.closest('[data-yes]');if(y){NM.remove(y.dataset.yes);toast('Account removed');official()}
+  const y=e.target.closest('[data-yes]');if(y)act(()=>NM.api('DELETE',`/admin/users/${y.dataset.yes}`),'Account removed');
   if(e.target.closest('[data-no]'))$('#confirmBox').innerHTML='';
  };
  $('#addOff').onsubmit=async e=>{e.preventDefault();const f=e.target;
-  try{await NM.register({role:'official',name:val(f,'name'),mobile:val(f,'mobile'),email:val(f,'email'),desig:val(f,'desig'),password:f.elements.password.value,state:me.state},{keepSession:true});toast('Official added');official()}
+  try{await NM.api('POST','/admin/officials',{name:val(f,'name'),mobile:val(f,'mobile'),email:val(f,'email'),desig:val(f,'desig'),password:f.elements.password.value});toast('Official added');await load()}
   catch(x){$('#offErr').textContent=x.message}};
 }
 
@@ -191,16 +202,14 @@ function profile(){return `<form class="panel" id="prof"><h2>My profile</h2>
  <div class="row"><button class="btn g">Save profile</button><button type="button" class="btn o" id="lo">Log out</button></div></form>`}
 function bindProfile(){
  $('#prof').onsubmit=e=>{e.preventDefault();const n=val(e.target,'pname');if(n.length<2){toast('Enter your name');return}
-  const em=me.emailVerified?me.email:val(e.target,'pemail').toLowerCase();
-  if(em&&NM.all().some(u=>u.email===em&&u.id!==me.id)){toast('That email is used by another account');return}
-  NM.update(me.id,{name:n,email:em});NM.slot();toast('Profile saved');render()};
+  act(async()=>NM.remember(await NM.api('PATCH','/me',{name:n,email:me.emailVerified?me.email:val(e.target,'pemail')})),'Profile saved')};
  $('#lo').onclick=()=>{NM.logout();location.href='index.html'};
 }
 function bindAppActions(){
- for(const s of document.querySelectorAll('[data-st]'))s.onchange=()=>{const a=NM.apps();const x=a.find(i=>i.id===s.dataset.st);if(x){x.status=s.value;x.updated=Date.now();NM.saveApps(a);toast('Status updated');render()}};
- for(const b of document.querySelectorAll('[data-del]'))b.onclick=()=>{NM.saveApps(NM.apps().filter(i=>i.id!==b.dataset.del));toast('Deleted');render()};
+ for(const s of document.querySelectorAll('[data-st]'))s.onchange=()=>act(()=>NM.api('PATCH',`/apps/${s.dataset.st}`,{status:s.value}),'Status updated');
+ for(const b of document.querySelectorAll('[data-del]'))b.onclick=()=>act(()=>NM.api('DELETE',`/apps/${b.dataset.del}`),'Deleted');
 }
-window.addEventListener('storage',()=>{if(NM.current())render();else location.replace('login.html')});
+window.addEventListener('storage',()=>{if(!NM.current())location.replace('login.html')});
 }
 </script>
 </body>

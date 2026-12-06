@@ -235,11 +235,12 @@ const renderMap=()=>{const c=city.value.trim();store.set('city',c);
  $('#mapBtns').innerHTML=Q.map(([l,q])=>`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q+' '+(c||'near me'))}">${NM.icon('pin')}${esc(l)}</a>`).join('')};
 city.addEventListener('input',renderMap);renderMap();
 const EX={ex:true,shop:'Shree Ganesh Stamp Vendor',ptype:'Licensed stamp vendor',area:'Near Collectorate',city:'Your city'};
-const renderDir=()=>{const q=$('#dirQ').value.toLowerCase();const list=[...NM.partners(),EX].filter(s=>[s.shop,s.name,s.area,s.city,s.ptype,s.stamps].join(' ').toLowerCase().includes(q));
+let PARTNERS=[];
+const renderDir=()=>{const q=$('#dirQ').value.toLowerCase();const list=[...PARTNERS,EX].filter(s=>[s.shop,s.name,s.area,s.city,s.ptype,s.stamps].join(' ').toLowerCase().includes(q));
  $('#dir').innerHTML=list.length?list.map(s=>`<div class="shop"><div class="t">${esc(s.ptype)}${s.open===false?' · Closed now':''}</div><h3>${esc(s.shop||s.name)}</h3><div>${esc(s.area||'')}${s.area?', ':''}${esc(s.city||'')}</div>${s.timings?`<div class="small">${esc(s.timings)}</div>`:''}${s.stamps?`<div class="small">Stamps: ${esc(s.stamps)}</div>`:''}${s.showPhone?`<div>Phone: ${esc(s.mobile)}</div>`:''}${s.lic?`<div class="small">Licence: ${esc(s.lic)} · Approved by NyayMitra</div>`:''}${s.ex?'<div class="small">Example listing. Real partners appear here after approval.</div>':''}</div>`).join(''):'<p class="small">No listings match.</p>'};
 $('#dirQ').addEventListener('input',renderDir);
-window.addEventListener('storage',renderDir);
 renderDir();
+NM.partners().then(l=>{PARTNERS=l;renderDir()}).catch(()=>{$('#dir').insertAdjacentHTML('beforebegin','<p class="small" id="dirErr">Could not load the partner list right now. Showing the example only.</p>')});
 
 }
 /* ---------- help ---------- */

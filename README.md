@@ -18,7 +18,10 @@ in 10 Indian languages.
 ![HTML](https://img.shields.io/badge/HTML-plain-1e2f4d)
 ![JavaScript](https://img.shields.io/badge/JavaScript-no%20build%20step-1e2f4d)
 ![Languages](https://img.shields.io/badge/languages-10-b0281f)
-![Hosted on Cloudflare](https://img.shields.io/badge/hosted%20on-Cloudflare-d9c79e)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-1e2f4d)
+![Supabase](https://img.shields.io/badge/database-Supabase%20Postgres-1e2f4d)
+![Hosted on Cloudflare](https://img.shields.io/badge/site-Cloudflare-d9c79e)
+![API on Vercel](https://img.shields.io/badge/API-Vercel-d9c79e)
 
 </div>
 
@@ -85,36 +88,94 @@ ink blue for text, and red tape only where order or urgency matters. Motion is l
 the home page entrance on larger screens and feedback when you tap; all of it switches off
 for people who ask their device for reduced motion.
 
-## Run it on your computer
+## How it fits together
 
-No install or build step. From this folder, start any static server:
-
-```bash
-npx serve -l 5500 .
+```
+Browser ──► Cloudflare (the website: HTML, CSS, JS)
+   │
+   └──────► Vercel (NyayMitra API, FastAPI, backend/) ──► Supabase (Postgres, Mumbai)
 ```
 
-Then open http://localhost:5500.
+- **Website**: plain static files, served by Cloudflare.
+- **API** (`backend/main.py`): handles sign-up and log-in, stores passwords as scrypt
+  hashes, checks Google sign-ins with Google, and decides who may see what. Sessions
+  are signed tokens that last 7 days.
+- **Database** (`backend/schema.sql`): two tables, `users` and `apps`. Row Level Security is
+  on with no policies, so only the API's secret key can read or write them.
+
+| Who | What they can do |
+| --- | --- |
+| Citizen | Track their own applications, and see any a CSC filed with their mobile number |
+| Notary / stamp vendor | Edit their listing; it goes public only after an official approves it |
+| CSC operator | File and update applications for citizens |
+| Official | Approve or reject partners, remove accounts, add other officials |
+
+Officials cannot sign up. They sign in with a Gmail on the `ADMIN_EMAILS` list, or with
+details an existing official gives them. Unfinished document drafts stay on the phone.
+
+## Run it on your computer
+
+1. Start the API (needs Python 3.11+ and a `backend/.env` file; copy `backend/.env.example`):
+
+   ```bash
+   cd backend
+   pip install -r requirements.txt uvicorn python-dotenv
+   uvicorn main:app --port 8787 --env-file .env
+   ```
+
+2. In another terminal, from this folder, serve the website:
+
+   ```bash
+   npx serve -l 5500 .
+   ```
+
+3. Open http://localhost:5500. On localhost the site talks to the API on port 8787.
+
+`python backend/test_api.py` runs 34 checks of every flow against the database
+(add a URL, such as `https://nyaymitra-api.vercel.app`, to check a deployed API). It makes
+throwaway accounts and deletes them at the end.
 
 ## Settings
 
-`config.js` holds:
+`config.js` (website):
 
 - `googleClientId`: a Google OAuth "Web application" Client ID. Every address the site runs
   from must be listed under *Authorized JavaScript origins* in Google Cloud.
-- `adminEmails`: the Gmail addresses allowed to sign in as an Official. Officials cannot
-  create accounts from the login page; they only sign in.
+- `apiBase`: where the API runs.
+
+`backend/.env` (API, never committed):
+
+| Name | What it is |
+| --- | --- |
+| `SUPABASE_URL` | The Supabase project URL |
+| `SUPABASE_SERVICE_KEY` | The project's secret key (server only) |
+| `JWT_SECRET` | A long random string that signs sessions |
+| `GOOGLE_CLIENT_ID` | Same Client ID as in `config.js` |
+| `ADMIN_EMAILS` | Gmails allowed to sign in as an Official, comma separated |
+| `ALLOWED_ORIGINS` | Website addresses allowed to call the API, comma separated |
+
+To set up a new database, run `backend/schema.sql` in the Supabase SQL editor.
 
 ## Deploy
 
-The site is served by Cloudflare as static assets (`wrangler.jsonc`). To publish changes:
+Website, to Cloudflare (`wrangler.jsonc`; the `backend` folder is never uploaded):
 
 ```bash
 npx wrangler deploy
 ```
 
+API, to Vercel (the six settings above are added once with `vercel env add`):
+
+```bash
+cd backend
+npx vercel deploy --prod
+```
+
 ## Built with
 
 Plain HTML, CSS and JavaScript,
+[FastAPI](https://fastapi.tiangolo.com),
+[Supabase](https://supabase.com),
 [three.js](https://threejs.org),
 [GSAP](https://gsap.com),
 [Motion](https://motion.dev),
@@ -123,8 +184,8 @@ Plain HTML, CSS and JavaScript,
 
 ## Good to know
 
-- This is a college science-exhibition project. Accounts and saved data live in your own
-  browser (localStorage); there is no server or database.
+- This is a college science-exhibition project, not a government service. Accounts and
+  applications are stored in a Supabase database in Mumbai.
 - Fees, stamp duty rates and timings are examples for learning. Always confirm on your
   state's official website before you pay.
 - NyayMitra gives general information, not legal advice.

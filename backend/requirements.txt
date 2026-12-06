@@ -1,0 +1,5 @@
+fastapi>=0.115
+supabase>=2.10
+pyjwt>=2.9
+google-auth>=2.35
+requests>=2.32

@@ -2,3 +2,9 @@
 Thumbs.db
 node_modules/
 .wrangler/
+.env
+backend/.env
+.vercel/
+__pycache__/
+.venv/
+backend/.env.local
