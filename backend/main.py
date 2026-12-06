@@ -470,3 +470,35 @@ def save_duty_rule(state: str, d: DutyRule, o: dict = Depends(official)):
 def delete_duty_rule(state: str, _: dict = Depends(official)):
     db().table("duty_rules").delete().eq("state", state).execute()
     return {"ok": True}
+
+
+# ---------------- website check: when was this address registered?
+DOMAIN = re.compile(r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+_age_cache: dict = {}
+
+
+@app.get("/api/domain-age")
+def domain_age(d: str):
+    """Registration date of a domain from the public RDAP registry (rdap.org). Only the domain name is sent."""
+    import requests
+    d = d.strip().lower().rstrip(".")
+    if not DOMAIN.match(d):
+        raise HTTPException(400, "That is not a web address.")
+    hit = _age_cache.get(d)
+    if hit and hit[0] > time.time():
+        return hit[1]
+    out = {"domain": d, "registered": None}
+    try:
+        r = requests.get(f"https://rdap.org/domain/{d}", timeout=6, headers={"Accept": "application/rdap+json"})
+        if r.status_code == 404:
+            out["not_found"] = True
+        elif r.ok:
+            ev = next((e for e in r.json().get("events", []) if e.get("eventAction") == "registration"), None)
+            if ev and ev.get("eventDate"):
+                reg = datetime.fromisoformat(ev["eventDate"].replace("Z", "+00:00"))
+                out.update(registered=reg.date().isoformat(), age_days=(datetime.now(timezone.utc) - reg).days)
+    except Exception:
+        out["unavailable"] = True
+    if not out.get("unavailable"):
+        _age_cache[d] = (time.time() + 6 * 3600, out)
+    return out

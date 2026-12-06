@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Check a website · NyayMitra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..125,400..800&family=Anek+Latin:wdth,wght@75..125,400..800&family=Mukta:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="check-site">
+<header id="siteHeader"></header>
+
+<section class="phero rings"><div class="wrap">
+ <nav class="crumb" aria-label="Breadcrumb"><a href="index.html" data-i18n="nav_home">Home</a><span aria-hidden="true">/</span><span data-i18n="cs_t">Check a website</span></nav>
+ <div class="ptxt"><h1 data-i18n="cs_t">Check a website</h1>
+ <p data-i18n="cs_p">Got a link in an SMS or on WhatsApp? Check if it is a real government website before you open it.</p></div>
+ <img class="phimg" src="img/check-site.svg" alt="" width="200" height="150">
+</div></section>
+
+<main>
+<section class="band" id="check"><div class="wrap">
+ <div class="grid2">
+  <div class="card">
+   <form id="csForm" class="csform" autocomplete="off">
+    <label for="csIn" style="margin-top:0" data-i18n="cs_label">Paste the link, or the whole message</label>
+    <textarea id="csIn" rows="3" spellcheck="false" placeholder="https://..."></textarea>
+    <button class="btn" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span data-i18n="cs_btn">Check</span></button>
+   </form>
+   <p class="small cstry"><span data-i18n="cs_try">Try:</span> <button type="button" class="link" data-try="incometax.gov.in">incometax.gov.in</button> <button type="button" class="link" data-try="https://sbi-kyc-update.xyz/login">sbi-kyc-update.xyz</button> <button type="button" class="link" data-try="https://uidai.gov.in.secure-check.com/aadhaar">uidai.gov.in.secure-check.com</button></p>
+   <div id="csOut" aria-live="polite"></div>
+  </div>
+  <div class="card">
+   <h3 data-i18n="cs_how">How to spot a real government website</h3>
+   <ol class="olist">
+    <li data-i18n="cs_h1">Look at the end of the address: real ones end in .gov.in or .nic.in.</li>
+    <li data-i18n="cs_h2">Read it slowly. Fakes change one letter, add words like -kyc or -refund, or put gov.in in the middle.</li>
+    <li data-i18n="cs_h3">Government offices never ask for your OTP, UPI PIN or card number on a link sent by SMS.</li>
+   </ol>
+   <h3 style="margin-top:22px" data-i18n="cs_do">If you think it is a fraud</h3>
+   <ul class="cslist">
+    <li data-i18n="cs_do1">Do not click, pay or share any OTP.</li>
+    <li><span data-i18n="cs_do2">Call 1930 or report it at</span> <a href="https://cybercrime.gov.in" target="_blank" rel="noopener">cybercrime.gov.in</a></li>
+    <li><span data-i18n="cs_do3">Report the fraud message on Sanchar Saathi (Chakshu):</span> <a href="https://sancharsaathi.gov.in" target="_blank" rel="noopener">sancharsaathi.gov.in</a></li>
+   </ul>
+   <a class="btn w" href="tel:1930" style="margin-top:12px;display:inline-flex;align-items:center;gap:8px;text-decoration:none"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n="cs_call">Call 1930 (cyber fraud)</span></a>
+   <p class="small" style="margin-top:16px" data-i18n="cs_note">This check reads the address only. It does not open the website, so it cannot see what is inside. Stay careful.</p>
+  </div>
+ </div>
+</div></section>
+
+<section class="band tint more" aria-label="More services"><div class="wrap">
+ <h2 data-i18n="more_h">More from NyayMitra</h2>
+ <div class="svc-grid"><a class="svc" href="certificates.html"><span class="ico"><svg class="ic"><use href="#i-cert"/></svg></span><span><b data-i18n="svc_cert_t">Government certificates</b><span data-i18n="svc_cert_d">Income, caste, domicile, birth and more. Online and offline steps.</span></span></a><a class="svc" href="documents.html"><span class="ico"><svg class="ic"><use href="#i-pen"/></svg></span><span><b data-i18n="svc_doc_t">Draft a document</b><span data-i18n="svc_doc_d">Affidavits and rent agreements, ready to print on stamp paper.</span></span></a><a class="svc" href="stamp-duty.html"><span class="ico"><svg class="ic"><use href="#i-calc"/></svg></span><span><b data-i18n="svc_duty_t">Stamp duty calculator</b><span data-i18n="svc_duty_d">Estimate the stamp paper value for a rent agreement.</span></span></a><a class="svc" href="find-notary.html"><span class="ico"><svg class="ic"><use href="#i-pin"/></svg></span><span><b data-i18n="svc_not_t">Find a notary or vendor</b><span data-i18n="svc_not_d">Approved notaries, stamp vendors and CSCs near you.</span></span></a><a class="svc" href="legal-aid.html"><span class="ico"><svg class="ic"><use href="#i-help"/></svg></span><span><b data-i18n="svc_aid_t">Free legal aid</b><span data-i18n="svc_aid_d">Helplines, and free lawyers for people who qualify.</span></span></a><a class="svc" href="verify.html"><span class="ico"><svg class="ic"><use href="#i-shield"/></svg></span><span><b data-i18n="svc_ver_t">Verify an e-stamp</b><span data-i18n="svc_ver_d">Check the certificate number and spot fake stamp paper.</span></span></a></div>
+</div></section>
+</main>
+
+<footer id="siteFooter"></footer>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+<script src="sitecheck.js"></script>
+<script src="check-site.js"></script>
+<script type="module" src="fx.js"></script>
+</body>
+</html>

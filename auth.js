@@ -110,7 +110,7 @@ window.NM = (() => {
   /* ---------- shared header + footer ---------- */
   function chrome() {
     const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    const PAGES = [['index.html', tr('nav_home', 'Home')], ['certificates.html', tr('nav_certs', 'Certificates')], ['documents.html', tr('nav_docs', 'Documents')], ['stamp-duty.html', tr('nav_duty', 'Stamp duty')], ['verify.html', tr('nav_verify', 'Verify e-stamp')], ['find-notary.html', tr('nav_notary', 'Find a notary')], ['legal-aid.html', tr('nav_aid', 'Legal aid')]];
+    const PAGES = [['index.html', tr('nav_home', 'Home')], ['certificates.html', tr('nav_certs', 'Certificates')], ['documents.html', tr('nav_docs', 'Documents')], ['stamp-duty.html', tr('nav_duty', 'Stamp duty')], ['verify.html', tr('nav_verify', 'Verify e-stamp')], ['check-site.html', tr('nav_cs', 'Check website')], ['find-notary.html', tr('nav_notary', 'Find a notary')], ['legal-aid.html', tr('nav_aid', 'Legal aid')]];
     const nav = PAGES.map(([f, l]) => `<a href="${f}"${f === here ? ' aria-current="page"' : ''}>${l}</a>`).join('');
     document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(P).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')}</svg>`);
     const hd = document.getElementById('siteHeader');
@@ -140,7 +140,7 @@ window.NM = (() => {
       ft.innerHTML = `<div class="ft">
         <div><a class="brand" href="index.html"><span class="mark">${seal}</span><span><b>NyayMitra</b><small>न्यायमित्र</small></span></a>
           <p style="margin-top:14px">${tr('ft_tag', 'Free help with legal paperwork for every Indian, in plain language.')}</p></div>
-        <div><h4>${tr('ft_services', 'Services')}</h4><a href="index.html">${tr('nav_home', 'Home')}</a><a href="certificates.html">${tr('svc_cert_t', 'Government certificates')}</a><a href="documents.html">${tr('svc_doc_t', 'Draft a document')}</a><a href="stamp-duty.html">${tr('svc_duty_t', 'Stamp duty calculator')}</a><a href="verify.html">${tr('svc_ver_t', 'Verify an e-stamp')}</a><a href="find-notary.html">${tr('nav_notary', 'Find a notary')}</a></div>
+        <div><h4>${tr('ft_services', 'Services')}</h4><a href="index.html">${tr('nav_home', 'Home')}</a><a href="certificates.html">${tr('svc_cert_t', 'Government certificates')}</a><a href="documents.html">${tr('svc_doc_t', 'Draft a document')}</a><a href="stamp-duty.html">${tr('svc_duty_t', 'Stamp duty calculator')}</a><a href="verify.html">${tr('svc_ver_t', 'Verify an e-stamp')}</a><a href="check-site.html">${tr('cs_t', 'Check a website')}</a><a href="find-notary.html">${tr('nav_notary', 'Find a notary')}</a></div>
         <div><h4>${tr('ft_partners', 'For partners')}</h4><a href="login.html#partner">${tr('cta_b2', 'Register your shop')}</a><a href="login.html#csc">${tr('ft_csc', 'CSC operator login')}</a><a href="login.html#official">${tr('ft_off', 'Official login')}</a><a href="login.html#citizen">${tr('ft_cit', 'Citizen login')}</a></div>
         <div><h4>${tr('ft_urgent', 'Urgent help')}</h4><a href="tel:112"><b>112</b> ${tr('call_112', 'Police, fire, ambulance')}</a><a href="tel:15100"><b>15100</b> ${tr('svc_aid_t', 'Free legal aid')}</a><a href="tel:1930"><b>1930</b> ${tr('call_1930', 'Online money fraud')}</a><a href="legal-aid.html">${tr('ft_allhelp', 'All helplines')}</a></div>
       </div>

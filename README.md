@@ -42,6 +42,7 @@ about what a website cannot do (an AI cannot notarize anything; a real notary mu
 | **Draft a document** | Fill in a form and watch an affidavit or rent agreement write itself, ready to print on stamp paper. |
 | **Stamp duty calculator** | Stamp duty for a rent agreement using each state's rule (Delhi, Maharashtra, Karnataka, Tamil Nadu, Uttar Pradesh), with its source and the date it was checked. Officials update the rules from their dashboard. |
 | **Verify an e-stamp** | Scan the QR code on an e-stamp (camera or photo) to open its official record on SHCIL, with a warning if the code points anywhere else. Also checks the number format and walks through warning signs. |
+| **Check a website** | Paste a link or a whole SMS and see if it is a real government site (.gov.in, .nic.in, or a short list of official sites like RBI, NPCI, IRCTC, SBI) or a likely fraud: borrowed names like uidai or pmkisan, one-letter look-alikes, gov.in placed in the middle, short links, cheap endings, bait words and brand-new addresses (registration date from public RDAP records). |
 | **Find a notary** | Notaries and stamp vendors near you, listed by the people who run them. |
 | **Free legal aid and helplines** | Who qualifies for a free government lawyer, how to ask for one, and helpline numbers. |
 | **Ask NyayMitra** | A chat assistant that answers by text or voice in your language. Works offline from built-in answers; can use a free Gemini key for anything else. |
@@ -131,7 +132,7 @@ details an existing official gives them. Unfinished document drafts stay on the 
 
 3. Open http://localhost:5500. On localhost the site talks to the API on port 8787.
 
-`python backend/test_api.py` runs 39 checks of every flow against the database
+`python backend/test_api.py` runs 41 checks of every flow against the database
 (add a URL, such as `https://nyaymitra-api.vercel.app`, to check a deployed API). It makes
 throwaway accounts and deletes them at the end.
 
@@ -189,4 +190,5 @@ Plain HTML, CSS and JavaScript,
 - There is no live government feed of stamp duty rates. The rules were checked against
   public sources on the date shown with each one; always confirm the amount on the state's
   official site or with the sub-registrar before you pay. Certificate fees and timings are examples.
+- The website check reads the address only; it never opens the site. A clean result means no warning signs were found, not that a private site is safe.
 - NyayMitra gives general information, not legal advice.
