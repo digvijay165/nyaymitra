@@ -45,7 +45,7 @@ const inp=(id,l,v='',t='text',x='')=>`<div><label for="${id}">${esc(l)}</label><
 const tiles=a=>`<div class="tiles">${a.map(([n,l])=>`<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>`;
 const val=(f,k)=>(f.elements[k]?.value||'').trim();
 
-let me=NM.current(),cscQ='',APPS=[],USERS=[];
+let me=NM.current(),cscQ='',APPS=[],USERS=[],DUTY=[],dutyEdit=null;
 const fail=x=>toast(x.message||'Something went wrong. Please try again.');
 /* run a server call, then reload the data and redraw */
 const act=async(fn,msg)=>{try{await fn();if(msg)toast(msg);await load()}catch(x){fail(x)}};
@@ -55,6 +55,7 @@ async function load(){
   me=await NM.refresh();
   APPS=me.role=='partner'?[]:await NM.api('GET','/apps');
   USERS=me.role=='official'?await NM.api('GET','/admin/users'):[];
+  DUTY=me.role=='official'?await NM.api('GET','/duty-rules'):[];
   render();
  }catch(x){if(!NM.current())location.replace('login.html');else $('#app').innerHTML=`<div class="status bad">${esc(x.message)} <button type="button" class="btn o" id="retry">Try again</button></div>`,$('#retry').onclick=load}
 }
@@ -173,6 +174,7 @@ function official(){
    <td>${u.id===me.id?'':`<button type="button" class="link r" data-rm="${esc(u.id)}">Remove</button>`}</td></tr>`).join('')}</tbody></table></div>
   <p class="small">Removing an account deletes it and everything it filed. The person can then sign up again (the way to reset a forgotten password).</p>
  </div>
+ ${dutySection()}
  <div class="sec grid2">
   <form class="panel" id="addOff"><h2>Add another official</h2>
    ${inp('name','Full name')}${inp('mobile','Mobile number','','tel','inputmode="numeric"')}${inp('email','Gmail (lets them sign in with Google)','','email','autocomplete="off"')}${inp('desig','Designation')}${inp('password','Temporary password (8+ characters)','','password','autocomplete="new-password"')}
@@ -189,11 +191,45 @@ function official(){
    $('#confirmBox').innerHTML=`<div class="status bad" style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--card);border:1.5px solid var(--red);box-shadow:0 8px 30px #0004;max-width:92vw">Remove <b>${esc(u.name)}</b> (${esc(NM.ROLES[u.role].n)})? This cannot be undone. <div class="row" style="margin-top:8px"><button type="button" class="btn" data-yes="${esc(u.id)}">Remove</button><button type="button" class="btn o" data-no>Cancel</button></div></div>`}
   const y=e.target.closest('[data-yes]');if(y)act(()=>NM.api('DELETE',`/admin/users/${y.dataset.yes}`),'Account removed');
   if(e.target.closest('[data-no]'))$('#confirmBox').innerHTML='';
+  const de=e.target.closest('[data-duty-edit]');if(de){dutyEdit=de.dataset.dutyEdit;official();$('#dutyForm').scrollIntoView({block:'start'})}
+  if(e.target.closest('[data-duty-new]')){dutyEdit='';official();$('#dutyForm').scrollIntoView({block:'start'})}
+  if(e.target.closest('[data-duty-cancel]')){dutyEdit=null;official()}
+  const dd=e.target.closest('[data-duty-del]');if(dd&&confirm(`Remove the stamp duty rule for ${dd.dataset.dutyDel}? The calculator will stop offering this state.`)){dutyEdit=null;act(()=>NM.api('DELETE',`/admin/duty-rules/${encodeURIComponent(dd.dataset.dutyDel)}`),'Rule removed')}
  };
+ const df=$('#dutyForm');if(df){
+  const kind=()=>{for(const el of df.querySelectorAll('[data-k]'))el.hidden=el.dataset.k!==df.elements.dkind.value};kind();df.elements.dkind.onchange=kind;
+  df.onsubmit=e=>{e.preventDefault();const f=e.target,num=k=>val(f,k)===''?null:+val(f,k);
+   const st=val(f,'dstate');if(!st){toast('Enter the state name');return}
+   let slabs=null;if(f.elements.dkind.value=='slab'){try{slabs=JSON.parse(val(f,'dslabs'))}catch(x){toast('The slabs are not valid. Copy the example format.');return}}
+   act(()=>NM.api('PUT',`/admin/duty-rules/${encodeURIComponent(st)}`,{kind:f.elements.dkind.value,rate:num('drate'),base:f.elements.dbase.value,minDuty:num('dmin'),maxDuty:num('dmax'),maxMonths:num('dmonths'),slabs,officialUrl:val(f,'dofficial'),sourceUrl:val(f,'dsource'),note:val(f,'dnote'),checked:val(f,'dchecked'),sort:num('dsort')??100}).then(()=>{dutyEdit=null}),'Rule saved: the calculator uses it now')}}
  $('#addOff').onsubmit=async e=>{e.preventDefault();const f=e.target;
   try{await NM.api('POST','/admin/officials',{name:val(f,'name'),mobile:val(f,'mobile'),email:val(f,'email'),desig:val(f,'desig'),password:f.elements.password.value});toast('Official added');await load()}
   catch(x){$('#offErr').textContent=x.message}};
 }
+
+/* stamp duty rules: what the public calculator uses */
+const BASES={annual:'Average annual rent',total:'Total rent for the term',total_dep:'Total rent + deposit',mh:'Total rent + 10% a year on the deposit (Maharashtra)'};
+function ruleText(r){return r.kind=='slab'?'Fixed amounts by rent and term':`${r.rate}% of ${BASES[r.base]||r.base}${r.maxDuty!=null?', max ₹'+r.maxDuty:''}${r.minDuty!=null?', min ₹'+r.minDuty:''}`}
+function dutySection(){
+ const r=dutyEdit==null?null:DUTY.find(x=>x.state===dutyEdit)||{kind:'percent',base:'annual',checked:todayISO(),sort:100};
+ const sel=(id,o,v)=>`<select id="${id}" name="${id}">${Object.entries(o).map(([k,l])=>`<option value="${k}" ${k==v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+ return `<div class="sec"><h2>Stamp duty rules</h2><p class="small">The public stamp duty calculator uses these. When a state changes its rates, update the rule here with the new source and today's date.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>State</th><th>Rule</th><th>Up to</th><th>Checked</th><th></th></tr></thead><tbody>${DUTY.map(x=>`<tr><td>${esc(x.state)}</td><td>${esc(ruleText(x))}</td><td>${x.maxMonths?esc(x.maxMonths)+' months':'—'}</td><td>${esc(day(x.checked))}${x.updatedBy?'<div class="small">by '+esc(x.updatedBy)+'</div>':''}</td>
+  <td><button type="button" class="link" data-duty-edit="${esc(x.state)}">Edit</button> <button type="button" class="link r" data-duty-del="${esc(x.state)}">Remove</button></td></tr>`).join('')}</tbody></table></div>
+ ${r?`<form class="panel" id="dutyForm" style="margin-top:14px"><h3>${dutyEdit?'Edit '+esc(dutyEdit):'Add a state'}</h3>
+  <div class="form3">${inp('dstate','State',r.state||'','text',dutyEdit?'readonly':'')}
+   <div><label for="dkind">Type of rule</label>${sel('dkind',{percent:'Percentage',slab:'Fixed amounts (slabs)'},r.kind)}</div>
+   ${inp('dmonths','Covers terms up to (months)',r.maxMonths??'','number','min="1"')}</div>
+  <div class="form3" data-k="percent">${inp('drate','Rate (%)',r.rate??'','number','step="0.01" min="0"')}
+   <div><label for="dbase">Charged on</label>${sel('dbase',BASES,r.base)}</div>
+   ${inp('dmin','Minimum duty (₹, optional)',r.minDuty??'','number','min="0"')}${inp('dmax','Maximum duty (₹, optional)',r.maxDuty??'','number','min="0"')}</div>
+  <div data-k="slab"><label for="dslabs">Slabs</label><textarea id="dslabs" name="dslabs" rows="3" spellcheck="false">${esc(JSON.stringify(r.slabs||[{up_to_aar:200000,by_months:[[12,1000],[60,2000],[120,4000]]}]))}</textarea>
+   <p class="small">Each slab: average annual rent up to <code>up_to_aar</code>, then [months, duty in ₹] pairs from shortest term up.</p></div>
+  <div class="form3">${inp('dofficial','Official website',r.officialUrl||'','url','placeholder="https://"')}${inp('dsource','Where you checked the rate',r.sourceUrl||'','url','placeholder="https://"')}${inp('dchecked','Checked on',r.checked||todayISO(),'date')}</div>
+  <label for="dnote">Note shown to visitors</label><textarea id="dnote" name="dnote" rows="3">${esc(r.note||'')}</textarea>
+  ${inp('dsort','Order in the list',r.sort??100,'number','min="0"')}
+  <div class="row" style="margin-top:14px"><button class="btn">Save rule</button><button type="button" class="btn o" data-duty-cancel>Cancel</button></div></form>`
+ :`<button type="button" class="btn o" data-duty-new style="margin-top:12px">Add a state</button>`}</div>`}
 
 /* ---------------- shared bits ---------------- */
 function profile(){return `<form class="panel" id="prof"><h2>My profile</h2>

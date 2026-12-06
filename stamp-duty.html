@@ -29,16 +29,18 @@
     <div><label for="dRent" data-i18n="du_rent">Monthly rent (₹)</label><input id="dRent" type="number" min="0" value="15000" inputmode="numeric"></div>
     <div><label for="dMonths" data-i18n="du_months">Duration (months)</label><input id="dMonths" type="number" min="1" value="11" inputmode="numeric"></div>
     <div><label for="dDep" data-i18n="du_dep">Security deposit (₹)</label><input id="dDep" type="number" min="0" value="50000" inputmode="numeric"></div>
-    <div><label for="dRate" data-i18n="du_rate">Rate (%)</label><input id="dRate" type="number" min="0" step="0.05" value="2" inputmode="decimal"></div>
+    <div data-custom hidden><label for="dRate" data-i18n="du_rate">Rate (%)</label><input id="dRate" type="number" min="0" step="0.05" value="2" inputmode="decimal"></div>
    </div>
-   <label for="dBase" data-i18n="du_base">Duty is charged on</label>
-   <select id="dBase"><option value="annual" data-i18n="du_b1">Average annual rent</option><option value="total" data-i18n="du_b2">Total rent for the term</option><option value="totaldep" data-i18n="du_b3">Total rent + deposit</option></select>
+   <div data-custom hidden><label for="dBase" data-i18n="du_base">Duty is charged on</label>
+   <select id="dBase"><option value="annual" data-i18n="du_b1">Average annual rent</option><option value="total" data-i18n="du_b2">Total rent for the term</option><option value="total_dep" data-i18n="du_b3">Total rent + deposit</option></select></div>
+   <div id="dRule" class="drule" aria-live="polite"></div>
   </div>
   <div class="res rings">
    <span class="small" data-i18n="du_est">Estimated stamp duty</span>
    <div class="result" id="dOut">₹0</div>
    <p class="formula" id="dFormula"></p>
-   <p class="formula"><span data-i18n="du_note">These are example rates for learning. Check your state's registration website before you buy stamp paper.</span> <span id="dLink"></span></p>
+   <p class="formula" id="dLink"></p>
+   <p class="formula" data-i18n="du_note2">Rules are checked against public sources on the date shown. Always confirm the amount on the official site or with the sub-registrar before you pay.</p>
    <ul>
     <li data-i18n="du_li1">Affidavits usually need low-value stamp paper (often ₹10 to ₹100).</li>
     <li data-i18n="du_li2">Leases longer than 11 months usually must be registered.</li>

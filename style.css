@@ -520,3 +520,8 @@ html:not([lang=en]) .tile b{font-stretch:100%;line-height:1.35}
 #qrOut .status{margin:14px 0 10px}
 #qrOut .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .or{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:14px;margin:22px 0 6px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* stamp duty: the rule for the chosen state */
+.drule p{margin:14px 0 0;padding:12px 14px;background:var(--soft);border-left:4px solid var(--brass);border-radius:6px;font-size:16px;line-height:1.5}
+#dFormula .warn{color:var(--red);font-weight:600}
+#dLink a{font-weight:600}

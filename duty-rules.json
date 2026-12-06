@@ -1,0 +1,95 @@
+[
+ {
+  "state": "Delhi",
+  "kind": "percent",
+  "rate": 2,
+  "base": "annual",
+  "min_duty": null,
+  "max_duty": null,
+  "max_months": 60,
+  "slabs": null,
+  "official_url": "https://revenue.delhi.gov.in",
+  "source_url": "https://housing.com/news/stamp-duty-on-rental-agreement/",
+  "note": "2% of the average annual rent for leases up to 5 years. A refundable security deposit is not charged. Registration (about ₹1,100) is needed for 12 months or more.",
+  "checked": "2026-12-06",
+  "sort": 10
+ },
+ {
+  "state": "Maharashtra",
+  "kind": "percent",
+  "rate": 0.25,
+  "base": "mh",
+  "min_duty": null,
+  "max_duty": null,
+  "max_months": 60,
+  "slabs": null,
+  "official_url": "https://igrmaharashtra.gov.in",
+  "source_url": "https://housing.com/news/stamp-duty-registration-laws-rentals-maharashtra/",
+  "note": "Leave and licence: 0.25% of the total rent plus 10% a year notional interest on the refundable deposit. Registration is compulsory for every term (₹1,000 in municipal corporation areas, ₹500 elsewhere).",
+  "checked": "2026-12-06",
+  "sort": 20
+ },
+ {
+  "state": "Karnataka",
+  "kind": "percent",
+  "rate": 0.5,
+  "base": "total_dep",
+  "min_duty": null,
+  "max_duty": 500,
+  "max_months": 12,
+  "slabs": null,
+  "official_url": "https://igr.karnataka.gov.in",
+  "source_url": "https://www.apnilaw.com/resources/karnataka-rent-agreement-article-30-kaveri-estamp/",
+  "note": "Residential lease up to 1 year (Article 30): 0.5% of the total rent plus advance, at most ₹500.",
+  "checked": "2026-12-06",
+  "sort": 30
+ },
+ {
+  "state": "Tamil Nadu",
+  "kind": "percent",
+  "rate": 1,
+  "base": "total_dep",
+  "min_duty": null,
+  "max_duty": null,
+  "max_months": 12,
+  "slabs": null,
+  "official_url": "https://tnreginet.gov.in",
+  "source_url": "https://housing.com/news/stamp-duty-on-rental-agreement/",
+  "note": "1% of the total rent plus deposit for agreements up to a year. Longer leases use a different base.",
+  "checked": "2026-12-06",
+  "sort": 40
+ },
+ {
+  "state": "Uttar Pradesh",
+  "kind": "slab",
+  "rate": null,
+  "base": null,
+  "min_duty": null,
+  "max_duty": null,
+  "max_months": 120,
+  "slabs": [
+   {
+    "up_to_aar": 200000,
+    "by_months": [
+     [
+      12,
+      1000
+     ],
+     [
+      60,
+      2000
+     ],
+     [
+      120,
+      4000
+     ]
+    ]
+   }
+  ],
+  "official_url": "https://igrsup.gov.in",
+  "source_url": "https://www.business-standard.com/finance/personal-finance/up-cuts-rent-agreement-charges-what-tenants-landlords-need-to-know-126102000552_1.html",
+  "note": "Fixed duty under the October 2026 notification, for average annual rent up to ₹2 lakh: ₹1,000 up to 1 year, ₹2,000 up to 5 years, ₹4,000 up to 10 years. Higher rents use higher slabs: check the official site.",
+  "checked": "2026-12-06",
+  "sort": 50
+ }
+]

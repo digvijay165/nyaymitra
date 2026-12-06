@@ -195,21 +195,48 @@ $('#copyDoc').onclick=async()=>{try{await navigator.clipboard.writeText($('#docO
 $('#printDoc').onclick=()=>{document.body.classList.add('printing');try{window.print()}catch(e){toast('Printing is blocked here; open the hosted site to print')}setTimeout(()=>document.body.classList.remove('printing'),500)};
 
 }
-/* ---------- stamp duty ---------- */
+/* ---------- stamp duty ----------
+   Rules for each state come from the NyayMitra API (officials keep them up to date),
+   with duty-rules.json as the saved copy if the API cannot be reached. */
 if($('#dState')){
-const DUTY={'Custom':{r:2,b:'annual',u:''},'Delhi (example)':{r:2,b:'annual',u:'https://revenue.delhi.gov.in'},'Karnataka (example)':{r:1,b:'annual',u:'https://igr.karnataka.gov.in'},'Maharashtra (example)':{r:0.25,b:'totaldep',u:'https://igrmaharashtra.gov.in'},'Tamil Nadu (example)':{r:1,b:'totaldep',u:'https://tnreginet.gov.in'},'Uttar Pradesh (example)':{r:2,b:'annual',u:'https://igrsup.gov.in'}};
-const dState=$('#dState');dState.innerHTML=Object.keys(DUTY).map(s=>`<option>${esc(s)}</option>`).join('');
+const dState=$('#dState'),OTHER='__other';
 const pos=id=>Math.max(0,+$('#'+id).value||0);
-const calc=()=>{const rent=pos('dRent'),m=Math.max(1,Math.round(pos('dMonths'))||1),dp=pos('dDep'),r=pos('dRate'),b=$('#dBase').value;
- const total=rent*m,annual=m>12?total/(m/12):total;
- const B=b=='annual'?annual:b=='total'?total:total+dp;const duty=B*r/100;
- $('#dOut').textContent=inr(duty);
- $('#dFormula').textContent=`${r}% × ${inr(B)} (${b=='annual'?'average annual rent':b=='total'?'total rent for '+m+' months':'total rent '+inr(total)+' + deposit '+inr(dp)})`;
- const u=DUTY[dState.value].u;$('#dLink').innerHTML=u?`Official site: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace('https://',''))}</a>`:''};
-dState.onchange=()=>{const p=DUTY[dState.value];$('#dRate').value=p.r;$('#dBase').value=p.b;calc()};
+const day=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const link=(u,l)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l||u.replace(/^https:\/\/(www\.)?/,'').split('/')[0])}</a>`:'';
+let RULES=[];
+const toSnake=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k.replace(/[A-Z]/g,c=>'_'+c.toLowerCase()),v]));
+/* work out the duty for one rule; returns {duty, B, how} or {out:'months'|'rent', limit} */
+function duty(r,rent,m,dp){
+ const total=rent*m,years=m/12,aar=m>12?total/years:total;
+ if(r.max_months&&m>r.max_months)return{out:'months',limit:r.max_months};
+ if(r.kind=='slab'){
+  const sl=(r.slabs||[]).find(s=>aar<=s.up_to_aar);if(!sl)return{out:'rent',limit:Math.max(...r.slabs.map(s=>s.up_to_aar))};
+  const t=sl.by_months.find(([mm])=>m<=mm);if(!t)return{out:'months',limit:sl.by_months[sl.by_months.length-1][0]};
+  return{duty:t[1],how:`${tr('du_fixed','Fixed amount')}: ${inr(t[1])} (${tr('du_b1','Average annual rent')} ${inr(aar)}, ${m} ${tr('du_mo','months')})`}}
+ const B={annual:aar,total,total_dep:total+dp,mh:total+dp*0.10*years}[r.base]??aar;
+ let d=B*r.rate/100;const raw=d;
+ if(r.min_duty!=null)d=Math.max(d,r.min_duty);if(r.max_duty!=null)d=Math.min(d,r.max_duty);
+ const what={annual:`${tr('du_b1','Average annual rent')} ${inr(aar)}`,total:`${tr('du_b2','Total rent for the term')} ${inr(total)}`,total_dep:`${tr('du_b2','Total rent for the term')} ${inr(total)} + ${tr('du_dep','Security deposit (₹)').replace(/\s*\(₹\)/,'')} ${inr(dp)}`,mh:`${inr(total)} + 10% × ${inr(dp)} × ${+years.toFixed(2)}`}[r.base];
+ return{duty:Math.ceil(d),how:`${r.rate}% × ${inr(B)} (${what})${d!==raw?` → ${r.max_duty!=null&&d===r.max_duty?'max':'min'} ${inr(d)}`:''}`}}
+const calc=()=>{
+ const rent=pos('dRent'),m=Math.max(1,Math.round(pos('dMonths'))||1),dp=pos('dDep');
+ const other=dState.value==OTHER;for(const e of document.querySelectorAll('[data-custom]'))e.hidden=!other;
+ const r=other?{kind:'percent',rate:pos('dRate'),base:$('#dBase').value}:RULES.find(x=>x.state==dState.value);
+ if(!r){$('#dOut').textContent='—';return}
+ const x=duty(r,rent,m,dp);
+ if(x.out){$('#dOut').textContent='—';$('#dFormula').innerHTML=`<span class="warn">${esc(x.out=='months'?tr('du_out_m','Our rule for this state covers agreements up to {n} months. For a longer term, check the official site.').replace('{n}',x.limit):tr('du_out_r','Our rule for this state covers average annual rent up to {n}. For higher rent, check the official site.').replace('{n}',inr(x.limit)))}</span>`}
+ else{$('#dOut').textContent=inr(x.duty);$('#dFormula').textContent=x.how}
+ $('#dRule').innerHTML=other?'':`<p>${esc(r.note)}</p>`;
+ $('#dLink').innerHTML=other?'':[r.official_url&&`${tr('du_off','Official site')}: ${link(r.official_url)}`,r.source_url&&`${tr('du_src','Source')}: ${link(r.source_url)}`,`${tr('du_checked','Checked')} ${esc(day(r.checked))}`].filter(Boolean).join(' · ')};
+function fill(list,saved){
+ RULES=list;const keep=dState.value||store.get('dutyState','');
+ dState.innerHTML=list.map(r=>`<option value="${esc(r.state)}">${esc(r.state)}</option>`).join('')+`<option value="${OTHER}">${esc(tr('du_other','Other state (enter the rate)'))}</option>`;
+ if([...dState.options].some(o=>o.value==keep))dState.value=keep;
+ if(saved)$('#dRule').insertAdjacentHTML('beforebegin',`<p class="small" id="dSaved">${esc(tr('du_offline','Could not load the latest rates, so this shows the saved copy.'))}</p>`);
+ calc()}
+dState.onchange=()=>{store.set('dutyState',dState.value);calc()};
 for(const id of ['dRent','dMonths','dDep','dRate','dBase'])$('#'+id).addEventListener('input',calc);
-dState.value='Delhi (example)';dState.onchange();
-
+NM.api('GET','/duty-rules').then(l=>{if(!l.length)throw 0;fill(l.map(toSnake))}).catch(()=>fetch('duty-rules.json').then(r=>r.json()).then(l=>fill(l,true)).catch(()=>fill([],true)));
 }
 /* ---------- e-stamp check ---------- */
 if($('#vNum')){

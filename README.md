@@ -40,7 +40,7 @@ about what a website cannot do (an AI cannot notarize anything; a real notary mu
 | --- | --- |
 | **Government certificates** | Income, caste, domicile, birth and more: documents needed, time taken, fees, and both online and at-the-office steps. |
 | **Draft a document** | Fill in a form and watch an affidavit or rent agreement write itself, ready to print on stamp paper. |
-| **Stamp duty calculator** | Estimate the stamp paper value for a rent agreement, with state presets. |
+| **Stamp duty calculator** | Stamp duty for a rent agreement using each state's rule (Delhi, Maharashtra, Karnataka, Tamil Nadu, Uttar Pradesh), with its source and the date it was checked. Officials update the rules from their dashboard. |
 | **Verify an e-stamp** | Scan the QR code on an e-stamp (camera or photo) to open its official record on SHCIL, with a warning if the code points anywhere else. Also checks the number format and walks through warning signs. |
 | **Find a notary** | Notaries and stamp vendors near you, listed by the people who run them. |
 | **Free legal aid and helplines** | Who qualifies for a free government lawyer, how to ask for one, and helpline numbers. |
@@ -100,7 +100,7 @@ Browser ──► Cloudflare (the website: HTML, CSS, JS)
 - **API** (`backend/main.py`): handles sign-up and log-in, stores passwords as scrypt
   hashes, checks Google sign-ins with Google, and decides who may see what. Sessions
   are signed tokens that last 7 days.
-- **Database** (`backend/schema.sql`): two tables, `users` and `apps`. Row Level Security is
+- **Database** (`backend/schema.sql`, `backend/duty_rules.sql`): `users`, `apps` and `duty_rules`. Row Level Security is
   on with no policies, so only the API's secret key can read or write them.
 
 | Who | What they can do |
@@ -108,7 +108,7 @@ Browser ──► Cloudflare (the website: HTML, CSS, JS)
 | Citizen | Track their own applications, and see any a CSC filed with their mobile number |
 | Notary / stamp vendor | Edit their listing; it goes public only after an official approves it |
 | CSC operator | File and update applications for citizens |
-| Official | Approve or reject partners, remove accounts, add other officials |
+| Official | Approve or reject partners, remove accounts, add other officials, update stamp duty rules |
 
 Officials cannot sign up. They sign in with a Gmail on the `ADMIN_EMAILS` list, or with
 details an existing official gives them. Unfinished document drafts stay on the phone.
@@ -131,7 +131,7 @@ details an existing official gives them. Unfinished document drafts stay on the 
 
 3. Open http://localhost:5500. On localhost the site talks to the API on port 8787.
 
-`python backend/test_api.py` runs 34 checks of every flow against the database
+`python backend/test_api.py` runs 39 checks of every flow against the database
 (add a URL, such as `https://nyaymitra-api.vercel.app`, to check a deployed API). It makes
 throwaway accounts and deletes them at the end.
 
@@ -154,7 +154,7 @@ throwaway accounts and deletes them at the end.
 | `ADMIN_EMAILS` | Gmails allowed to sign in as an Official, comma separated |
 | `ALLOWED_ORIGINS` | Website addresses allowed to call the API, comma separated |
 
-To set up a new database, run `backend/schema.sql` in the Supabase SQL editor.
+To set up a new database, run `backend/schema.sql` and `backend/duty_rules.sql` in the Supabase SQL editor, then `python backend/seed_duty.py` to load the starting stamp duty rules from `duty-rules.json`.
 
 ## Deploy
 
@@ -186,6 +186,7 @@ Plain HTML, CSS and JavaScript,
 
 - This is a college science-exhibition project, not a government service. Accounts and
   applications are stored in a Supabase database in Mumbai.
-- Fees, stamp duty rates and timings are examples for learning. Always confirm on your
-  state's official website before you pay.
+- There is no live government feed of stamp duty rates. The rules were checked against
+  public sources on the date shown with each one; always confirm the amount on the state's
+  official site or with the sub-registrar before you pay. Certificate fees and timings are examples.
 - NyayMitra gives general information, not legal advice.

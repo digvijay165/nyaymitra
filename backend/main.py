@@ -206,6 +206,26 @@ class Review(BaseModel):
     status: Literal["approved", "rejected"]
 
 
+class Slab(BaseModel):
+    up_to_aar: float = Field(gt=0)
+    by_months: list[tuple[int, float]] = Field(min_length=1, max_length=10)
+
+
+class DutyRule(BaseModel):
+    kind: Literal["percent", "slab"]
+    rate: Optional[float] = Field(default=None, ge=0, le=20)
+    base: Optional[Literal["annual", "total", "total_dep", "mh"]] = None
+    min_duty: Optional[float] = Field(default=None, ge=0)
+    max_duty: Optional[float] = Field(default=None, ge=0)
+    max_months: Optional[int] = Field(default=None, ge=1, le=1200)
+    slabs: Optional[list[Slab]] = Field(default=None, max_length=20)
+    official_url: str = Field(default="", max_length=300)
+    source_url: str = Field(default="", max_length=500)
+    note: str = Field(default="", max_length=600)
+    checked: date
+    sort: int = Field(default=100, ge=0, le=1000)
+
+
 class NewOfficial(BaseModel):
     name: str = Field(max_length=120)
     mobile: str = Field(max_length=20)
@@ -421,3 +441,32 @@ def add_official(d: NewOfficial, o: dict = Depends(official)):
     u = db().table("users").insert({"role": "official", "name": name, "mobile": mobile, "email": email or None, "desig": d.desig.strip(),
                                     "state": o.get("state") or "", "password_hash": hash_pw(d.password)}).execute().data[0]
     return public(u)
+
+
+# ---------------- stamp duty rules (rent / lease agreements)
+@app.get("/api/duty-rules")
+def duty_rules():
+    return db().table("duty_rules").select("*").order("sort").order("state").execute().data
+
+
+@app.put("/api/admin/duty-rules/{state}")
+def save_duty_rule(state: str, d: DutyRule, o: dict = Depends(official)):
+    state = state.strip()
+    if not 2 <= len(state) <= 60:
+        raise HTTPException(400, "Enter the state name.")
+    if d.kind == "percent" and (d.rate is None or not d.base):
+        raise HTTPException(400, "A percentage rule needs a rate and what it is charged on.")
+    if d.kind == "slab" and not d.slabs:
+        raise HTTPException(400, "A fixed-amount rule needs at least one slab.")
+    for u in (d.official_url, d.source_url):
+        if u and not u.startswith("https://"):
+            raise HTTPException(400, "Links must start with https://")
+    row = d.model_dump(mode="json")
+    row.update(state=state, updated_by=o["name"], updated_at=now())
+    return db().table("duty_rules").upsert(row, on_conflict="state").execute().data[0]
+
+
+@app.delete("/api/admin/duty-rules/{state}")
+def delete_duty_rule(state: str, _: dict = Depends(official)):
+    db().table("duty_rules").delete().eq("state", state).execute()
+    return {"ok": True}
