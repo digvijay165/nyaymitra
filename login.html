@@ -114,16 +114,15 @@ function render(){
    <button class="btn" style="width:100%">Log in ${NM.icon('send')}</button>
    ${role=='official'?'':`<p class="small" style="margin-top:12px">Forgot your password? Sign in with Google instead, or ask a NyayMitra official to reset your account. New here? <button type="button" class="link" data-go="signup">Create an account</button></p>`}`;
  }else{
-  const need=NM.googleOn()&&!gv;
   const fields=[...COMMON,...EXTRA[role]].map(f=>f[0]=='email'&&gv?`<div><label for="i_email">Gmail (verified)</label><input id="i_email" name="email" type="email" value="${esc(gv.email)}" readonly></div>`:field(f)).join('');
   $('#f').innerHTML=`<p class="small">Create a <b>${esc(r.n)}</b> account.${role=='partner'?' Your shop appears on the site after an official approves it.':''}</p>
-   ${NM.googleOn()?(gv?`<div class="status ok" style="margin:0 0 4px">${NM.icon('shield')} Gmail verified by Google: <b>${esc(gv.email)}</b> <button type="button" class="link" data-reverify>Use a different Gmail</button></div>`
-     :`<h3 style="margin:14px 0 6px">Step 1: verify your Gmail</h3><p class="small" style="margin-top:0">Google confirms the address is yours. NyayMitra never sees your Google password.</p>${gArea('signup_with')}<div class="err" id="err" role="alert"></div>`):gArea('')}
-   ${need?'':`${NM.googleOn()?'<h3 style="margin:18px 0 0">Step 2: your details</h3>':''}<div class="two">${fields}</div>
+   ${NM.googleOn()?(gv?`<div class="status ok" style="margin:0 0 4px">${NM.icon('shield')} Gmail verified by Google: <b>${esc(gv.email)}</b> <button type="button" class="link" data-reverify>Remove Gmail</button></div>`
+     :`<p class="small" style="margin:10px 0 0">Have a Gmail? Google can fill in your name and verify your email. This is optional.</p>${gArea('signup_with')}${or('or sign up with your mobile number')}`):''}
+   <div class="two">${fields}</div>
    <div class="two"><div>${pw('password','Password (8+ characters)','new-password')}</div><div>${pw('confirm','Confirm password','new-password')}</div></div>
    <label class="check" for="i_ok"><input type="checkbox" id="i_ok" name="ok"><span>I understand this is a student demo and my account is saved only in this browser.${role=='partner'?' The licence number I enter is genuine.':''}</span></label>
    <div class="err" id="err" role="alert"></div>
-   <button class="btn" style="width:100%">Create account</button>`}`;
+   <button class="btn" style="width:100%">Create account</button>`;
   if(gv){const n=$('#i_name');if(n&&!n.value)n.value=gv.name}
   const st=NM.get('state','Uttar Pradesh');const s=$('#i_state');if(s&&STATES.includes(st))s.value=st;
  }
@@ -153,7 +152,6 @@ $('#f').addEventListener('submit',async e=>{
    if(!d.ok)throw Error('Please tick the box to continue.');
    if(role=='partner'&&(!d.shop||!d.lic||!d.city))throw Error('Shop name, licence number and city are required.');
    if(role=='csc'&&!d.cscId)throw Error('Enter your CSC ID.');
-   if(NM.googleOn()&&!gv)throw Error('Verify your Gmail with Google first (step 1).');
    if(gv){d.email=gv.email;d.emailVerified=true;d.googleSub=gv.sub}
    delete d.ok;await NM.register({...d,role});
   }
