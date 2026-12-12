@@ -546,9 +546,52 @@ html:not([lang=en]) .tile b{font-stretch:100%;line-height:1.35}
 .vflags li{position:relative;padding:5px 0 5px 22px;font-size:15.5px}
 .vflags li::before{content:"";position:absolute;left:2px;top:.85em;width:10px;height:10px;border-radius:50%;background:var(--mute)}
 .vflags li.red::before{background:var(--red)}.vflags li.amber::before{background:#d08a17}.vflags li.info::before{background:light-dark(#1f6b3a,#7fd19b)}
-.csstrip{border-top:1px solid var(--line)}
-.csstrip .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}
-.csstrip h2{font-size:clamp(22px,2.4vw,28px);margin:0}.csstrip p{margin:6px 0 0}
-.csmini{display:flex;gap:10px;margin-top:14px;max-width:560px}
-.csmini input{flex:1;min-width:0;font:500 16px var(--body);padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:inherit}
-@media(max-width:600px){.csstrip .wrap{grid-template-columns:minmax(0,1fr)}.csstrip img{width:90px;height:auto}}
+
+/* =====================================================================
+   v4 REFINED AND SIMPLE: calm headings, language always in reach,
+   one grid of every service, bigger and clearer touch targets.
+   ===================================================================== */
+/* type: Anek at its natural width reads calmer than the stretched cut */
+h1,h2,h3,.brand b,.speak b,.tile b,.svc b,.how b,.ft h4,.call b{font-stretch:100%}
+h1,h2{font-weight:700;letter-spacing:-.02em}
+h1{font-size:clamp(34px,4.4vw,54px);line-height:1.04}
+h2{font-size:clamp(26px,2.8vw,36px);line-height:1.12}
+h3{font-weight:650}
+.brand b{font-weight:700;letter-spacing:-.005em}
+.speak b{font-weight:680}
+.tile b{font-weight:650;letter-spacing:-.005em}
+.call b{font-weight:720}
+html:not([lang=en]) h1{line-height:1.2}
+html:not([lang=en]) h2{line-height:1.28}
+body{line-height:1.62}
+p{text-wrap:pretty}
+
+/* focus you can see, for keyboard and switch users */
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid color-mix(in srgb,var(--g) 55%,transparent);outline-offset:2px;border-radius:6px}
+
+/* language picker stays in the header on phones; it is the first thing people need */
+@media(max-width:600px){
+ .hd-r .lang-d{display:inline-flex;height:44px;padding:0 8px;gap:4px}
+ .hd-r .lang-d select{font-size:15px;max-width:74px}
+ #mainNav .lang-m{display:none!important}
+ .brand .mark+span b{font-size:19px}
+}
+@media(max-width:380px){.hd{gap:8px}.hd-r{gap:6px}.brand{gap:8px}.hd-r .lang-d select{max-width:62px;font-size:14.5px}.auth .loginBtn{padding:0 12px}}
+
+/* every service in one grid of eight, four across on wide screens */
+.tiles8{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1060px){.tiles8{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.tiles8{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile b{font-size:19.5px;padding:14px 18px 2px}
+.tile>span:last-child{font-size:15.5px;padding:0 18px 18px}
+.tile .pic{padding:12px 14% 4px}
+.tile{transition:border-color .15s,transform .15s}
+.tile:active{transform:scale(.985)}
+@media(max-width:600px){
+ .tiles8{gap:22px 12px}
+ .tile b{font-size:16.5px;line-height:1.25;padding:10px 12px 12px}
+ .tile .pic{padding:8px 10% 2px}
+ html:not([lang=en]) .tile b{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.tile:active{transform:none}}
+

@@ -110,7 +110,7 @@ window.NM = (() => {
   /* ---------- shared header + footer ---------- */
   function chrome() {
     const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    const PAGES = [['index.html', tr('nav_home', 'Home')], ['certificates.html', tr('nav_certs', 'Certificates')], ['documents.html', tr('nav_docs', 'Documents')], ['stamp-duty.html', tr('nav_duty', 'Stamp duty')], ['verify.html', tr('nav_verify', 'Verify e-stamp')], ['check-site.html', tr('nav_cs', 'Check website')], ['find-notary.html', tr('nav_notary', 'Find a notary')], ['legal-aid.html', tr('nav_aid', 'Legal aid')]];
+    const PAGES = [['certificates.html', tr('nav_certs', 'Certificates')], ['documents.html', tr('nav_docs', 'Documents')], ['stamp-duty.html', tr('nav_duty', 'Stamp duty')], ['verify.html', tr('nav_verify', 'Verify e-stamp')], ['check-site.html', tr('nav_cs', 'Check website')], ['find-notary.html', tr('nav_notary', 'Find a notary')], ['legal-aid.html', tr('nav_aid', 'Legal aid')]];
     const nav = PAGES.map(([f, l]) => `<a href="${f}"${f === here ? ' aria-current="page"' : ''}>${l}</a>`).join('');
     document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(P).map(([k, v]) => `<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')}</svg>`);
     const hd = document.getElementById('siteHeader');
@@ -123,7 +123,6 @@ window.NM = (() => {
         </nav>
         <div class="hd-r">
           ${L ? L.picker('lang-d') : ''}
-          <a class="ask-btn" href="#ask" data-ask>${icon('chat')}<span>${tr('ask_ai', 'Ask AI')}</span></a>
           <div class="auth" id="authSlot"></div>
           <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">${icon('menu')}</button>
         </div></div>`;
